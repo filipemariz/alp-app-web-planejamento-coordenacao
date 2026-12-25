@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, geralGuard, visitanteGuard } from './core/auth.guard';
+import { authGuard, geralGuard, novaSenhaGuard, visitanteGuard } from './core/auth.guard';
 
 export const routes: Routes = [
   {
@@ -7,6 +7,7 @@ export const routes: Routes = [
     canActivate: [visitanteGuard],
     loadComponent: () => import('./pages/entrar/entrar.component').then((m) => m.EntrarComponent),
   },
+  { path: 'nova-senha', canActivate: [novaSenhaGuard], loadComponent: () => import('./pages/senha/nova-senha.component').then((m) => m.NovaSenhaComponent) },
   {
     path: '',
     canActivate: [authGuard],

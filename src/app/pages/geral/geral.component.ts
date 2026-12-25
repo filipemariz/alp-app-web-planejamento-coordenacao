@@ -81,6 +81,7 @@ export class GeralComponent implements OnInit {
     eventos.forEach((e: Evento) => (cont[e.uid] = (cont[e.uid] ?? 0) + 1));
     this.linhas.set(
       perfis
+        .filter((p) => p.status !== 'pendente')
         .map((perfil) => {
           const plano = planos[perfil.uid];
           const feitas = plano?.etapasConcluidas.length ?? 0;

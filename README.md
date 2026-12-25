@@ -6,7 +6,7 @@ Site em **Angular 18 + Firebase** com:
 - **Meu planejamento**, em 7 etapas: identificação, missão e visão, SWOT, prioridades, metas e indicadores, plano de ação 5W2H e pacto de compromisso.
 - **Calendário 2027** com as datas que o próprio distrito/região definiu. Tem visão por mês (grade no computador e tablet, lista no celular), visão do ano todo, impressão e exportação `.ics` para Google Agenda ou celular.
 - **Administrador**, com a lista de todos os distritos/regiões. Ao clicar em um deles, você vê o perfil, o planejamento e a agenda daquele coordenador.
-- **Login com nome de usuário + ano de nascimento.**
+- **Login com nome de usuário + senha própria.** Quem se cadastra sozinho só entra depois da aprovação da coordenação geral.
 - **Privacidade:** as regras do Firestore impedem que um coordenador veja o perfil, o plano ou a agenda de outro. Só o administrador vê todos.
 
 ## 1. Criar o projeto no Firebase (uma vez)
@@ -46,12 +46,12 @@ O endereço vai ser algo como `https://SEU-PROJETO.web.app`.
 O login autorizado fica em `emailAdmin()`, no `firestore.rules`. Com Node.js 22.18+:
 
 ```bash
-node scripts/criar-admin.mjs <usuario> <ano-de-nascimento> "<Nome>"   # reserva o login
+node scripts/criar-admin.mjs <usuario> <senha> "<Nome>"   # reserva o login
 npm run deploy                                            # publica site e regras
-node scripts/criar-admin.mjs <usuario> <ano-de-nascimento> "<Nome>"   # cria o perfil de administrador
+node scripts/criar-admin.mjs <usuario> <senha> "<Nome>"   # cria o perfil de administrador
 ```
 
-A primeira execução termina com `permission-denied` se as regras ainda não foram publicadas. É esperado: ela garante que ninguém registre esse usuário antes. O administrador entra pela aba **Entrar**, com o usuário e o ano de nascimento, como os demais.
+A primeira execução termina com `permission-denied` se as regras ainda não foram publicadas. É esperado: ela garante que ninguém registre esse usuário antes. O administrador entra pela aba **Entrar**, com o usuário e a senha, como os demais.
 
 Para tornar administrador alguém que já tem cadastro: console do Firebase → **Firestore** → `users` → documento da pessoa → mude `papel` para `geral`.
 
@@ -100,7 +100,7 @@ Hierarquia: **coordenação geral → regional → distrital → diretor de club
 - **Coordenador Excelente:** regras em `src/app/regras/excelente.ts`. Os pontos entram com o visto da coordenação geral.
 - **Usuários:** diretores de clube são cadastrados pelo administrador, depois de cadastrar o clube em **Estrutura**. Desativar tira o acesso, libera a vaga e mantém os dados.
 
-O bloqueio de datas é conferido no navegador e de novo na aprovação; as permissões são garantidas pelo `firestore.rules`. Trocar o ano de nascimento de alguém não é possível pelo site: apague a conta no console (Authentication) e cadastre de novo.
+O bloqueio de datas é conferido no navegador e de novo na aprovação; as permissões são garantidas pelo `firestore.rules`. A coordenação geral não consegue trocar a senha de outra pessoa pelo site; veja “Login e senhas”.
 
 ## Fotos e arquivos (sem custo)
 
@@ -108,14 +108,18 @@ O Cloud Storage do Firebase exige plano com cobrança. Por isso os arquivos fica
 
 Mantenha o projeto no plano **Spark**: nele não há cobrança. Se o limite gratuito for atingido, o site para de gravar até liberar espaço ou renovar a cota do dia.
 
-## Sobre o login com ano de nascimento
+## Login e senhas
 
-O Firebase exige e-mail e senha. Por isso o site transforma o usuário em um e-mail interno (`usuario@planejamento-alpe.app`) e usa o ano de nascimento para compor a senha. **Isso é simples de usar, mas fraco:** quem souber o nome de usuário e o ano de nascimento de alguém consegue entrar como essa pessoa. O Firebase bloqueia tentativas em sequência, mas ainda assim:
+O Firebase exige e-mail e senha. O site transforma o usuário em um e-mail interno (`usuario@planejamento-alpe.app`), que não recebe mensagens.
 
-- não guarde dados sensíveis no planejamento;
-- se quiser mais segurança depois, troque o ano de nascimento por um PIN de 6 dígitos. A mudança fica só em `src/app/core/auth.service.ts` e na tela `entrar`.
+- **Senha:** 8 caracteres ou mais, com letras, escolhida pela pessoa. Dá para trocar em **Meu perfil**.
+- **Contas antigas:** entram uma última vez com o ano de nascimento e são obrigadas a criar a senha. Até lá, quem souber o ano ainda consegue entrar; peça a todos que façam isso logo, começando pelo administrador.
+- **Primeiro acesso:** o cadastro fica `pendente` e aparece em **Usuários** para aprovar ou recusar. Enquanto espera, a pessoa não vê nada do site.
+- **Pessoas cadastradas pela coordenação geral:** recebem uma senha provisória, mostrada uma única vez.
+- **Esqueceu a senha:** no console do Firebase, em *Configurações do projeto → Contas de serviço*, gere uma chave privada, salve fora desta pasta e rode `node scripts/nova-senha.mjs <usuario> <caminho-da-chave.json>`. Sai uma senha provisória. A chave dá acesso total ao projeto: não a envie a ninguém.
+- **Nomes e avisos:** ninguém muda o próprio nome; a coordenação geral corrige em **Usuários**. E-mails do tipo “aviso” só saem da coordenação geral, e “decisão”, de quem coordena a pessoa.
 
-Não mude `emailDomain` nem a regra da senha depois que houver usuários cadastrados, senão eles não conseguem mais entrar.
+Não mude `emailDomain` depois que houver usuários cadastrados, senão eles não conseguem mais entrar.
 
 ## Onde mexer
 

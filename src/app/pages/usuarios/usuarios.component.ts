@@ -24,7 +24,28 @@ import { IcoComponent } from '../../ui/ico.component';
       <div><div class="kicker">Coordenação geral</div><h1 style="margin:0">Usuários</h1></div>
       <button class="btn" (click)="abrir(null)">+ Novo usuário</button>
     </div>
-    <p class="suave">Distritais e regionais também podem se cadastrar sozinhos em “Primeiro acesso”. Diretores de clube são cadastrados aqui.</p>
+    <p class="suave">Distritais e regionais também podem se cadastrar sozinhos em “Primeiro acesso” e aparecem aqui para você aprovar. Diretores de clube são cadastrados aqui.</p>
+    @if (senha(); as s) {
+      <div class="card topo" style="--c:var(--ouro-texto);margin-bottom:16px" role="status">
+        <b>Senha provisória de {{ s.nome }}</b>
+        <p style="margin:8px 0">Usuário: <b>{{ s.username }}</b><br>Senha: <b style="font-size:1.25rem;letter-spacing:.06em">{{ s.senha }}</b></p>
+        <p class="pequeno suave">Passe para a pessoa agora: esta senha não aparece de novo. No primeiro acesso ela cria a própria.</p>
+        <button type="button" class="btn peq sec" (click)="senha.set(null)">Já anotei</button>
+      </div>
+    }
+    @if (servico.pendentes().length) {
+      <section class="card topo" style="--c:var(--laranja);margin-bottom:16px" aria-label="Cadastros para aprovar">
+        <h2 class="kicker" style="margin:0">Cadastros para aprovar ({{ servico.quantos() }})</h2>
+        <p class="pequeno suave" style="margin:4px 0 0">Confirme com a pessoa, por telefone ou pessoalmente, antes de aprovar.</p>
+        @for (u of servico.pendentes(); track u.uid) {
+          <div class="linha-item acoes-linha">
+            <div style="flex:1;min-width:200px"><b>{{ u.nome }}</b><br><span class="pequeno suave">{{ cargos[cargo(u)] }} · {{ u.distrito }} · &#64;{{ u.username }}</span></div>
+            <button type="button" class="btn peq verde" [disabled]="ocupado()" (click)="aprovar(u)">Aprovar</button>
+            <button type="button" class="btn peq perigo" [disabled]="ocupado()" (click)="recusar(u)">Recusar</button>
+          </div>
+        }
+      </section>
+    }
     <div class="acoes-linha" style="margin-bottom:12px">
       <input style="flex:1;min-width:200px" placeholder="Buscar por nome, usuário ou lugar" [ngModel]="busca()" (ngModelChange)="busca.set($event)">
       <label class="marcar"><input type="checkbox" [ngModel]="inativos()" (ngModelChange)="inativos.set($event)"> Mostrar desativados</label>
@@ -50,12 +71,10 @@ import { IcoComponent } from '../../ui/ico.component';
     <div class="modal-fundo"><div class="modal" role="dialog" aria-modal="true" aria-label="Usuário">
       <h2>{{ editando ? 'Editar usuário' : 'Novo usuário' }}</h2>
       <label class="campo"><span>Nome</span><input maxlength="100" [(ngModel)]="f.nome" [disabled]="editando?.uid === meuUid"></label>
-      @if (editando) { <p class="pequeno suave">Usuário: <b>{{ editando.username }}</b>. O usuário e o ano de nascimento não mudam por aqui.</p> }
+      @if (editando) { <p class="pequeno suave">Usuário: <b>{{ editando.username }}</b>. O usuário e a senha não mudam por aqui.</p> }
       @else {
-        <div class="grid g2">
-          <label class="campo"><span>Nome de usuário</span><input autocapitalize="none" autocomplete="off" [(ngModel)]="f.username"></label>
-          <label class="campo"><span>Ano de nascimento</span><input inputmode="numeric" maxlength="4" autocomplete="off" [(ngModel)]="f.ano"></label>
-        </div>
+        <label class="campo"><span>Nome de usuário</span><input autocapitalize="none" autocomplete="off" [(ngModel)]="f.username"></label>
+        <p class="pequeno suave">O site cria uma senha provisória e mostra ao salvar.</p>
       }
       @if (editando?.uid !== meuUid) {
         <label class="campo"><span>Função</span><select [(ngModel)]="f.cargo" (ngModelChange)="f.vaga = ''; f.clubeId = ''">@for (c of listaCargos; track c) { <option [value]="c">{{ cargos[c] }}</option> }</select></label>
@@ -78,7 +97,8 @@ import { IcoComponent } from '../../ui/ico.component';
   }`,
 })
 export class UsuariosComponent implements OnInit {
-  private servico = inject(UsuariosService);
+  readonly servico = inject(UsuariosService);
+  senha = signal<{ nome: string; username: string; senha: string } | null>(null);
   private contatos = inject(ContatosService);
   private eventos = inject(EventosService);
   readonly meuUid = inject(AuthService).eu()!.uid;
@@ -98,7 +118,7 @@ export class UsuariosComponent implements OnInit {
   agenda: DadosEvento[] = [];
   visiveis = computed(() => {
     const q = this.busca().trim().toLowerCase();
-    return this.lista().filter((u) => (this.inativos() || u.status !== 'inativo') && (!q || [u.nome, u.username, u.distrito].some((x) => x.toLowerCase().includes(q))));
+    return this.lista().filter((u) => u.status !== 'pendente' && (this.inativos() || u.status !== 'inativo') && (!q || [u.nome, u.username, u.distrito].some((x) => x.toLowerCase().includes(q))));
   });
 
   ngOnInit() { return this.carregar(); }
@@ -116,7 +136,7 @@ export class UsuariosComponent implements OnInit {
     this.agenda = [];
     this.erro.set('');
     this.ok.set('');
-    this.form.set({ nome: u?.nome ?? '', username: u?.username ?? '', ano: '', cargo: u ? cargoDe(u) : 'diretor', vaga: u?.vaga ?? '', clubeId: u?.clubeId ?? '' });
+    this.form.set({ nome: u?.nome ?? '', username: u?.username ?? '', cargo: u ? cargoDe(u) : 'diretor', vaga: u?.vaga ?? '', clubeId: u?.clubeId ?? '' });
   }
   async ler(campo: HTMLInputElement) {
     const f = campo.files?.[0];
@@ -130,7 +150,7 @@ export class UsuariosComponent implements OnInit {
   async salvar(f: DadosUsuario) {
     await this.executar(async () => {
       const eu = this.editando?.uid === this.meuUid;
-      const p = eu ? this.editando! : this.editando ? await this.servico.editar(this.editando, f) : await this.servico.criar(f);
+      const p = eu ? this.editando! : this.editando ? await this.servico.editar(this.editando, f) : await this.criar(f);
       this.editando = p; // se a importação falhar, salvar de novo não recria a conta
       let extra = '';
       if (this.agenda.length) {
@@ -140,6 +160,16 @@ export class UsuariosComponent implements OnInit {
       this.form.set(null);
       this.ok.set(`${p.nome} foi salvo(a).${extra}`);
     });
+  }
+  private async criar(f: DadosUsuario) {
+    const { perfil, senha } = await this.servico.criar(f);
+    this.senha.set({ nome: perfil.nome, username: perfil.username, senha });
+    return perfil;
+  }
+  async aprovar(u: Perfil) { await this.executar(async () => { await this.servico.restaurar(u); this.ok.set(`${u.nome} já pode entrar.`); }); }
+  async recusar(u: Perfil) {
+    if (!confirm(`Recusar o cadastro de ${u.nome}? ${u.distrito} volta a ficar livre.`)) return;
+    await this.executar(async () => { await this.servico.desativar(u); this.ok.set(`O cadastro de ${u.nome} foi recusado.`); });
   }
   async desativar(u: Perfil) {
     if (!confirm(`Desativar ${u.nome}? A pessoa perde o acesso e o lugar dela fica livre. Os dados são mantidos.`)) return;

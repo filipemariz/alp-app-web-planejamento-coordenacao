@@ -58,7 +58,9 @@ export class MensagensService {
     const eu = this.auth.eu()!;
     const uids = [...new Set(para.filter((u): u is string => !!u && u !== eu.uid))];
     if (!uids.length) return;
-    await this.gravar(uids, assunto.slice(0, 250), corpo.slice(0, 6000), tipo).catch((e) => console.error('Aviso não enviado.', e));
+    // Só a coordenação geral manda "aviso" (conferido no firestore.rules).
+    const t = tipo === 'aviso' && eu.cargo !== 'geral' ? 'mensagem' : tipo;
+    await this.gravar(uids, assunto.slice(0, 250), corpo.slice(0, 6000), t).catch((e) => console.error('Aviso não enviado.', e));
   }
 
   /** Põe ou tira a minha marca (lida, estrela, arquivada, lixeira) de várias mensagens. */

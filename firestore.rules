@@ -136,6 +136,14 @@ service cloud.firestore {
       return d.papel == 'geral' || (d.papel == 'coordenador' ? coordenadorValido(uid, d) : diretorValido(d));
     }
 
+    // Quem se cadastra sozinho espera a coordenação geral: "pendente" não lê nem grava nada além do próprio perfil.
+    function pedidoValido(d) {
+      return d.status == 'pendente'
+        && d.keys().hasOnly(['username', 'nome', 'distrito', 'tipo', 'vaga', 'regiao', 'distritoId', 'papel', 'status', 'senhaPropria'])
+        && d.nome is string && d.nome.size() >= 3 && d.nome.size() <= 100
+        && request.auth.token.email == d.username + '@' + emailAdmin().split('@')[1];
+    }
+
     // Uma vaga por região e por distrito. Quem chega depois não consegue tomá-la; só a coordenação geral libera.
     // A leitura é pública porque a tela de primeiro acesso mostra o que já foi escolhido.
     match /vagas/{id} {
@@ -143,19 +151,21 @@ service cloud.firestore {
       allow create: if logado()
                     && request.resource.data.keys().hasOnly(['uid'])
                     && (request.resource.data.uid == request.auth.uid || isGeral())
-                    && getAfter(/databases/$(database)/documents/users/$(request.resource.data.uid)).data.vaga == id;
+                    && getAfter(/databases/$(database)/documents/users/$(request.resource.data.uid)).data.vaga == id
+                    // quem foi recusado ou desativado não pega a vaga de volta
+                    && getAfter(/databases/$(database)/documents/users/$(request.resource.data.uid)).data.get('status', 'ativo') != 'inativo';
       allow update: if false;
       allow delete: if isGeral();
     }
 
     match /users/{uid} {
       allow read: if (logado() && request.auth.uid == uid) || isGeral();
-      allow create: if (logado() && request.auth.uid == uid && !('status' in request.resource.data) && (
-          coordenadorValido(uid, request.resource.data)
-          || (request.resource.data.papel == 'geral' && request.auth.token.email == emailAdmin())))
+      allow create: if (logado() && request.auth.uid == uid && (
+          (coordenadorValido(uid, request.resource.data) && pedidoValido(request.resource.data))
+          || (!('status' in request.resource.data) && request.resource.data.papel == 'geral' && request.auth.token.email == emailAdmin())))
         || (isGeral() && request.auth.uid != uid && perfilValido(uid, request.resource.data));
-      // A própria pessoa não muda cargo, vaga, lugar nem status. A coordenação geral não muda os próprios.
-      allow update: if (souDono(uid) && !mudou().hasAny(['papel', 'tipo', 'vaga', 'distrito', 'status', 'clubeId'])
+      // A própria pessoa não muda nome, usuário, cargo, vaga nem status. A coordenação geral não muda os próprios.
+      allow update: if (souDono(uid) && mudou().hasOnly(['regiao', 'distritoId', 'senhaPropria'])
             && (!mudou().hasAny(['regiao', 'distritoId']) || (resource.data.papel == 'coordenador' && lugarCerto(request.resource.data))))
         || (isGeral() && request.auth.uid != uid
             && (request.resource.data.get('status', 'ativo') == 'inativo' || perfilValido(uid, request.resource.data)));
@@ -165,7 +175,7 @@ service cloud.firestore {
     // Agenda de contatos: nome e função, sem o nome de usuário (que é metade do login).
     match /contatos/{uid} {
       allow read: if ativo();
-      allow create, update: if ((logado() && request.auth.uid == uid) || isGeral())
+      allow create, update: if (souDono(uid) || isGeral())
         && contatoCerto(request.resource.data, getAfter(/databases/$(database)/documents/users/$(uid)).data);
       allow delete: if false;
     }
@@ -206,12 +216,13 @@ service cloud.firestore {
         || (resource.data.nivel == 'regiao' && cargoDe(eu()) == 'regional'));
       // Cada um cria no próprio nível e espera aprovação. A geral já cria aprovado, inclusive para outros (importação).
       allow create: if eventoValido(request.resource.data) && (
-        (souDono(request.resource.data.uid) && escopoCerto(request.resource.data, eu())
+        (souDono(request.resource.data.uid) && escopoCerto(request.resource.data, eu()) && request.resource.data.get('donoNome', eu().nome) == eu().nome
           && request.resource.data.status == (eu().papel == 'geral' ? 'aprovado' : 'pendente'))
         || (isGeral() && escopoCerto(request.resource.data, usuario(request.resource.data.uid)) && request.resource.data.status == 'aprovado'));
       allow update: if ativo() && (
         // dono: qualquer edição volta para aprovação; trocar só a cor, não
         (resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid
+          && (!mudou().hasAny(['donoNome']) || request.resource.data.donoNome == eu().nome)
           && (mudou().hasOnly(['cor']) || (eventoValido(request.resource.data) && escopoCerto(request.resource.data, eu())
             && request.resource.data.status in (eu().papel == 'geral' ? ['aprovado', 'cancelado'] : ['pendente', 'cancelado']))))
         // superior: aprova, recusa ou pede ajustes
@@ -241,7 +252,16 @@ service cloud.firestore {
         && request.resource.data.get('conversa', '') is string
         && request.resource.data.para is list && request.resource.data.para.size() >= 1 && request.resource.data.para.size() <= 250
         && request.resource.data.assunto.size() <= 250 && request.resource.data.corpo.size() <= 6000
-        && request.resource.data.lidoPor.size() == 0;
+        && request.resource.data.lidoPor.size() == 0 && tipoCerto(request.resource.data);
+      // "Aviso" é só da coordenação geral; "decisão", só de quem coordena a pessoa.
+      function tipoCerto(d) {
+        return d.tipo in ['mensagem', 'convite', 'aprovacao'] || eu().papel == 'geral'
+          || (d.tipo == 'decisao' && d.para.size() == 1 && coordeno(usuario(d.para[0])));
+      }
+      function coordeno(u) {
+        return (cargoDe(eu()) == 'regional' && cargoDe(u) in ['distrital', 'diretor'] && regiaoDe(u) == regiaoDe(eu()))
+          || (cargoDe(eu()) == 'distrital' && cargoDe(u) == 'diretor' && distritoDe(u) == distritoDe(eu()));
+      }
       // Lida, estrela, arquivada e lixeira: cada um marca só para si.
       allow update: if ativo() && (request.auth.uid in resource.data.para || resource.data.de == request.auth.uid)
         && mudou().hasOnly(['lidoPor', 'estrelaPor', 'arquivadoPor', 'lixoPor'])

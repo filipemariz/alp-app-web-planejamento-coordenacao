@@ -2,12 +2,14 @@ import { Injectable, computed, inject } from '@angular/core';
 import { AuthService } from '../../core/auth.service';
 import { ChatService } from '../../core/chat.service';
 import { MensagensService } from '../../core/mensagens.service';
+import { UsuariosService } from '../../core/usuarios.service';
 
 @Injectable({ providedIn: 'root' })
 export class MenuService {
   private auth = inject(AuthService);
   private msgs = inject(MensagensService);
   private chat = inject(ChatService);
+  private usuarios = inject(UsuariosService);
   readonly links = computed(() => {
     const l = [
       { url: '/', nome: 'Início', curto: 'Início', ico: 'house', novos: 0, barra: true },
@@ -22,7 +24,7 @@ export class MenuService {
     ];
     if (this.auth.isGeral()) {
       l.push({ url: '/administrador', nome: 'Administrador', curto: 'Admin', ico: 'shield', novos: 0, barra: false },
-        { url: '/usuarios', nome: 'Usuários', curto: 'Usuários', ico: 'users', novos: 0, barra: false },
+        { url: '/usuarios', nome: 'Usuários', curto: 'Usuários', ico: 'users', novos: this.usuarios.quantos(), barra: false },
         { url: '/estrutura', nome: 'Estrutura', curto: 'Estrutura', ico: 'map', novos: 0, barra: false });
     }
     return l;

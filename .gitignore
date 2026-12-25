@@ -2,3 +2,7 @@ node_modules/
 dist/
 .angular/
 .firebase/
+# Chaves do Firebase: nunca enviar ao GitHub
+*chave*.json
+*serviceAccount*.json
+*firebase-adminsdk*.json

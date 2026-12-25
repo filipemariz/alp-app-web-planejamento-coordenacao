@@ -4,10 +4,12 @@ import { db } from './firebase';
 import { cargoDe, euDe } from './escopo';
 import { Clube, Contato, Perfil } from './models';
 
+export const estaAtivo = (p: Perfil) => (p.status ?? 'ativo') === 'ativo';
+
 /** O documento de contatos/{uid}: tem que bater com o perfil (conferido no firestore.rules). */
 export function contatoDoPerfil(p: Perfil): Omit<Contato, 'uid'> {
   const { regiao, distritoId, clubeId } = euDe(p);
-  return { nome: p.nome, cargo: cargoDe(p), regiao, distritoId, clubeId, ativo: p.status !== 'inativo' };
+  return { nome: p.nome, cargo: cargoDe(p), regiao, distritoId, clubeId, ativo: estaAtivo(p) };
 }
 
 /** Pessoas e clubes do campo. Guardados por alguns minutos para economizar leituras da cota gratuita. */

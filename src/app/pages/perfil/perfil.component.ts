@@ -5,15 +5,17 @@ import { ROTULO_CARGO } from '../../core/escopo';
 import { FotoPerfilService } from '../../core/foto-perfil.service';
 import { FotoComponent } from '../../ui/foto.component';
 import { IcoComponent } from '../../ui/ico.component';
+import { TrocarSenhaComponent } from '../senha/trocar-senha.component';
 
 /** Meu perfil: a pessoa põe, troca ou remove a própria foto. */
 @Component({
   selector: 'app-perfil',
   standalone: true,
-  imports: [FotoComponent, IcoComponent],
+  imports: [FotoComponent, IcoComponent, TrocarSenhaComponent],
   styles: [`
     .card { max-width: 480px; margin: 0 auto; padding: 28px 20px; text-align: center; }
     .avatar { display: grid; place-items: center; width: 160px; height: 160px; margin: 0 auto 18px; border: 4px solid #fff; border-radius: 50%; background: var(--azul-base); color: #fff; font: 800 4rem/1 var(--fonte-titulo); box-shadow: 0 0 0 4px var(--ouro-base); }
+    .senha { margin-top: 16px; padding: 20px; text-align: left; } .senha summary { min-height: 32px; font-weight: 600; cursor: pointer; } .senha[open] summary { margin-bottom: 14px; }
     .acoes-linha { justify-content: center; margin: 18px 0 12px; }`],
   template: `
   <div class="container pagina">
@@ -30,6 +32,9 @@ import { IcoComponent } from '../../ui/ico.component';
       @if (ok()) { <div class="ok" role="status" style="margin-bottom:12px">{{ ok() }}</div> }
       <p class="pequeno suave" style="margin:0">A foto é cortada em um círculo, pelo centro. Todos com acesso ao site veem.</p>
     </div>
+    <details class="card senha" #senha><summary>Trocar senha</summary>
+      <app-trocar-senha [pedirAtual]="true" (feito)="senha.open = false; ok.set('Senha trocada.')" />
+    </details>
   </div>`,
 })
 export class PerfilComponent {

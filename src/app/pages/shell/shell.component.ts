@@ -6,6 +6,7 @@ import { ChatService } from '../../core/chat.service';
 import { ContatosService } from '../../core/contatos.service';
 import { FotoPerfilService } from '../../core/foto-perfil.service';
 import { MensagensService } from '../../core/mensagens.service';
+import { UsuariosService } from '../../core/usuarios.service';
 import { MenuService } from './menu.service';
 import { FotoComponent } from '../../ui/foto.component';
 import { IcoComponent } from '../../ui/ico.component';
@@ -64,6 +65,7 @@ export class ShellComponent implements OnInit, OnDestroy {
   msgs = inject(MensagensService);
   private contatos = inject(ContatosService);
   private chat = inject(ChatService);
+  private usuarios = inject(UsuariosService);
   private fotos = inject(FotoPerfilService);
   private arquivos = inject(ArquivosService);
   private router = inject(Router);
@@ -86,16 +88,18 @@ export class ShellComponent implements OnInit, OnDestroy {
     this.aberto.set(false);
     this.el.querySelector<HTMLElement>('.btn-menu')?.focus();
   }
-  ngOnDestroy() { this.tela.removeEventListener('change', this.aoMudar); this.chat.encerrar(); }
+  ngOnDestroy() { this.tela.removeEventListener('change', this.aoMudar); this.chat.encerrar(); this.usuarios.encerrar(); }
 
   ngOnInit() {
     this.tela.addEventListener('change', this.aoMudar);
     this.chat.iniciar();
+    this.usuarios.iniciar();
     this.msgs.listar('entrada').catch((e) => console.error('Mensagens não carregadas.', e));
   }
 
   async sair() {
     this.chat.encerrar();
+    this.usuarios.encerrar();
     await this.auth.sair();
     this.contatos.esquecer();
     this.fotos.esquecer();

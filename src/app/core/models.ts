@@ -15,8 +15,10 @@ export interface Perfil {
   regiao?: string | null;
   distritoId?: string | null;
   clubeId?: string | null;
-  /** Ausente = ativo */
-  status?: 'ativo' | 'inativo';
+  /** Ausente = ativo. Pendente: cadastrou-se sozinho e espera a coordenação geral. */
+  status?: 'ativo' | 'pendente' | 'inativo';
+  /** Já escolheu a própria senha. Falso ou ausente: ainda usa o ano de nascimento ou uma senha provisória. */
+  senhaPropria?: boolean;
 }
 
 export interface Acao {

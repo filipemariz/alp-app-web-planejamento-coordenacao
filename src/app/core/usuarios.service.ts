@@ -1,6 +1,6 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { createUserWithEmailAndPassword, deleteUser } from 'firebase/auth';
-import { collection, doc, getDocs, runTransaction, setDoc } from 'firebase/firestore';
+import { collection, doc, getDocs, onSnapshot, query, runTransaction, setDoc, where } from 'firebase/firestore';
 import { VAGAS } from '../data/regioes';
 import { AuthService } from './auth.service';
 import { ContatosService, contatoDoPerfil } from './contatos.service';
@@ -9,45 +9,64 @@ import { escopoDaVaga } from './escopo';
 import { comAuthSeparado, db, exigirConexao } from './firebase';
 import { Cargo, Clube, Perfil } from './models';
 
-export interface DadosUsuario { nome: string; username: string; ano: string; cargo: Cargo; vaga: string; clubeId: string }
+export interface DadosUsuario { nome: string; username: string; cargo: Cargo; vaga: string; clubeId: string }
 
 /** Cadastro de pessoas e clubes, só para a coordenação geral. */
 @Injectable({ providedIn: 'root' })
 export class UsuariosService {
   private auth = inject(AuthService);
   private contatos = inject(ContatosService);
+  /** Cadastros feitos em "Primeiro acesso" que esperam aprovação, em tempo real */
+  readonly pendentes = signal<Perfil[]>([]);
+  readonly quantos = computed(() => this.pendentes().length);
+  private parar?: () => void;
+
+  iniciar(): void {
+    this.encerrar();
+    if (!this.auth.isGeral()) return;
+    this.parar = onSnapshot(query(collection(db, 'users'), where('status', '==', 'pendente')),
+      (r) => this.pendentes.set(r.docs.map((d) => ({ ...(d.data() as Omit<Perfil, 'uid'>), uid: d.id }))),
+      (e) => console.error('Cadastros pendentes não carregados.', e));
+  }
+  encerrar(): void {
+    this.parar?.();
+    this.parar = undefined;
+    this.pendentes.set([]);
+  }
 
   async listar(): Promise<Perfil[]> {
     const r = await getDocs(collection(db, 'users'));
     return r.docs.map((d) => ({ ...(d.data() as Omit<Perfil, 'uid'>), uid: d.id })).sort((a, b) => a.nome.localeCompare(b.nome));
   }
 
-  async criar(d: DadosUsuario): Promise<Perfil> {
-    const erro = AuthService.validarUsuario(d.username) ?? AuthService.validarAno(d.ano.trim());
+  /** Devolve também a senha provisória, que só existe neste momento. */
+  async criar(d: DadosUsuario): Promise<{ perfil: Perfil; senha: string }> {
+    const erro = AuthService.validarUsuario(d.username);
     if (erro) throw new Aviso(erro);
     const campos = await this.campos(d);
     exigirConexao();
+    const senha = provisoria();
     return comAuthSeparado(async (a) => {
       let user;
       try {
-        ({ user } = await createUserWithEmailAndPassword(a, this.auth.email(d.username), this.auth.senha(d.ano)));
+        ({ user } = await createUserWithEmailAndPassword(a, this.auth.email(d.username), senha));
       } catch (e) {
         throw new Aviso(this.auth.mensagem((e as { code?: string }).code));
       }
-      const perfil: Perfil = { uid: user.uid, username: AuthService.normalizar(d.username), ...campos };
+      const perfil: Perfil = { uid: user.uid, username: AuthService.normalizar(d.username), ...campos, senhaPropria: false };
       try {
         await this.gravar(perfil, null);
       } catch (e) {
         await deleteUser(user).catch(() => undefined);
         throw e;
       }
-      return perfil;
+      return { perfil, senha };
     });
   }
 
   async editar(antes: Perfil, d: DadosUsuario): Promise<Perfil> {
     exigirConexao();
-    const perfil: Perfil = { uid: antes.uid, username: antes.username, ...(await this.campos(d)) };
+    const perfil: Perfil = { uid: antes.uid, username: antes.username, ...(await this.campos(d)), senhaPropria: antes.senhaPropria };
     await this.gravar(perfil, antes);
     return perfil;
   }
@@ -58,6 +77,7 @@ export class UsuariosService {
     await this.gravar({ ...p, status: 'inativo' }, p);
   }
 
+  /** Libera um cadastro pendente ou devolve o acesso de quem foi desativado. */
   async restaurar(p: Perfil): Promise<void> {
     exigirConexao();
     await this.gravar({ ...p, status: 'ativo' }, p);
@@ -102,4 +122,11 @@ export class UsuariosService {
     });
     this.contatos.esquecer();
   }
+}
+
+/** 10 caracteres sem os que se confundem (0/o, 1/l/i) */
+function provisoria(): string {
+  const letras = 'abcdefghjkmnpqrstuvwxyz23456789';
+  const sorteio = crypto.getRandomValues(new Uint32Array(10));
+  return Array.from(sorteio, (n) => letras[n % letras.length]).join('');
 }
