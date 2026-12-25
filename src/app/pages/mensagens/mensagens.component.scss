@@ -1,0 +1,107 @@
+/* Tela cheia, como um programa de e-mail: no computador só a lista (ou a conversa) rola. */
+.tela { display: flex; flex-direction: column; min-height: calc(100dvh - 56px); padding-bottom: calc(64px + env(safe-area-inset-bottom)); background: var(--fundo); }
+.cabeca { padding: 10px 12px 4px; }
+.cabeca h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.tela > .erro { margin: 4px 12px; }
+
+.busca { position: relative; display: block; max-width: 760px; }
+.busca app-ico { position: absolute; left: 16px; top: 13px; margin: 0; color: var(--suave); }
+.busca input { padding-left: 46px; border-radius: var(--raio-pilula); border-color: transparent; background: var(--azul-claro); }
+.busca input:focus { background: #fff; border-color: var(--azul-base); }
+
+.correio { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 6px; }
+.lado { min-width: 0; padding: 0 8px; }
+.escrever { position: fixed; right: 16px; bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 25; min-height: 52px; border-radius: var(--raio-pilula); box-shadow: var(--sombra-2); }
+/* No celular, o botão flutuante cobriria as ações da conversa aberta. */
+.escrever.lendo { display: none; }
+.pastas { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.pastas button { flex: none; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 14px; border: 0; border-radius: var(--raio-pilula); background: none; color: var(--texto); font: 500 var(--t-14)/1.2 var(--fonte-corpo); cursor: pointer; }
+.pastas button:hover { background: #E9EEF2; }
+.pastas button.atual { background: var(--azul-claro); color: var(--azul-escuro); font-weight: 700; }
+.pastas app-ico { margin: 0; width: 20px; height: 20px; }
+.conta { font-size: var(--t-12); font-variant-numeric: tabular-nums; }
+
+.painel { container-type: inline-size; min-width: 0; background: #fff; border-top: 1px solid var(--linha); }
+.ferramentas { position: sticky; top: 56px; z-index: 3; background: #fff; display: flex; align-items: center; gap: 2px; min-height: 52px; padding: 4px 6px; border-bottom: 1px solid var(--linha); }
+.ib { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: none; color: var(--suave); cursor: pointer; }
+.ib:hover { background: rgba(30, 58, 120, .1); color: var(--azul-escuro); }
+.ib:disabled { opacity: .5; }
+.ib app-ico { margin: 0; width: 20px; height: 20px; }
+.estrela.sim { color: var(--ouro-borda); }
+.estrela.sim ::ng-deep svg { fill: var(--ambar-base); }
+.marca-tudo, .caixa { flex: none; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; cursor: pointer; }
+.caixa input, .marca-tudo input { width: 18px; height: 18px; accent-color: var(--azul-base); }
+
+.filtros { display: flex; overflow-x: auto; border-bottom: 1px solid var(--linha); scrollbar-width: none; }
+.filtros button { flex: none; min-height: 44px; padding: 8px 16px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--suave); font: 600 var(--t-14)/1.2 var(--fonte-corpo); cursor: pointer; }
+.filtros button:hover { background: var(--fundo); }
+.filtros button.atual { color: var(--azul-base); border-bottom-color: var(--azul-base); }
+.filtros button:focus-visible, .abre:focus-visible, .pastas button:focus-visible { outline-offset: -3px; }
+
+/* Lida: fundo cinza e letra normal. Não lida: branco e negrito. */
+.linha { position: relative; display: flex; align-items: flex-start; padding: 6px 6px 6px 4px; border-bottom: 1px solid var(--linha); background: var(--fundo); }
+.linha.nova { background: #fff; }
+.linha.sel { background: var(--azul-claro); }
+.abre { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; padding: 6px 6px; border: 0; background: none; color: var(--texto); font: 400 var(--t-14)/1.5 var(--fonte-corpo); text-align: left; cursor: pointer; }
+.nome, .resumo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.resumo { grid-column: 1 / -1; grid-row: 2; }
+.resumo .tag { margin-right: 6px; line-height: 1.4; }
+.quando { font-size: var(--t-12); color: var(--suave); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.nova .nome, .nova .assunto, .nova .abre .quando { font-weight: 700; color: var(--texto); }
+.rapidas { display: none; }
+.rascunho { padding-left: 14px; }
+.rascunho .rapidas { display: flex; }
+.aviso-rascunho { color: var(--vermelho-base); }
+
+.leitura { padding: 18px 16px 20px; }
+.leitura h2 { font-weight: 700; overflow-wrap: anywhere; }
+.leitura h2 .tag { vertical-align: middle; font-family: var(--fonte-corpo); letter-spacing: 0; }
+.carta { border-top: 1px solid var(--linha); padding: 12px 0; }
+.leitura h2 + .carta { border-top: 0; }
+.remetente { display: flex; align-items: center; gap: 10px; }
+.avatar { flex: none; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; color: #fff; font: 700 1rem/1 var(--fonte-titulo); }
+.quem { flex: 1; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; line-height: 1.35; text-align: left; cursor: pointer; }
+.quem b, .quem span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.texto { margin: 12px 0 4px; }
+.responder { border-top: 1px solid var(--linha); padding-top: 16px; }
+.responder .btn { border-radius: var(--raio-pilula); }
+
+.recado { right: auto; left: 16px; align-items: center; }
+.recado button { min-height: 32px; border: 0; border-radius: var(--raio-campo); background: none; color: var(--ambar-base); font: 700 var(--t-14) var(--fonte-corpo); cursor: pointer; }
+.recado button:hover { background: rgba(255, 255, 255, .14); }
+
+@media (max-width: 899px) { .recado { bottom: calc(148px + env(safe-area-inset-bottom)); } }
+@media (min-width: 640px) { .texto { margin-left: 50px; } }
+@media (min-width: 900px) {
+  .tela { height: 100vh; height: 100dvh; min-height: 0; padding: 0; overflow: hidden; }
+  .cabeca, .correio { display: grid; grid-template-columns: 208px minmax(0, 1fr); gap: 0 12px; }
+  .cabeca { align-items: center; padding: 12px 16px 12px 12px; }
+  .cabeca h1 { position: static; width: auto; height: auto; clip-path: none; margin: 0; padding-left: 12px; font-size: 1.5rem; }
+  .tela > .erro { margin: 0 16px 12px; }
+  .correio { grid-template-rows: minmax(0, 1fr); padding: 0 16px 0 12px; }
+  .lado { padding: 0 0 16px; overflow-y: auto; }
+  .painel { overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--linha); border-bottom: 0; border-radius: var(--raio) var(--raio) 0 0; }
+  .ferramentas { top: 0; }
+  .escrever.lendo { display: inline-flex; }
+  .escrever { position: static; margin-bottom: 14px; padding: 11px 24px; box-shadow: var(--sombra-1); }
+  .pastas { flex-direction: column; gap: 2px; }
+  .pastas button { width: 100%; }
+  .pastas span { flex: 1; text-align: left; }
+  .leitura { padding: 22px 24px 26px; }
+  .recado { left: auto; right: 24px; }
+  .recado.ao-lado { right: 560px; }
+}
+/* Com mouse, as ações rápidas aparecem no lugar da data. No toque, ficam na seleção e na conversa aberta. */
+@media (min-width: 900px) and (hover: hover) {
+  .linha:hover { z-index: 1; box-shadow: var(--sombra-1), inset 3px 0 0 var(--azul-medio); }
+  .linha:hover .rapidas, .linha:focus-within .rapidas { display: flex; }
+  .linha:hover .abre .quando, .linha:focus-within .abre .quando { display: none; }
+}
+/* Uma linha por conversa quando a lista é larga; senão, remetente em cima e assunto embaixo. */
+@container (min-width: 620px) {
+  .linha { align-items: center; padding: 0 6px 0 4px; }
+  .abre { grid-template-columns: clamp(130px, 18%, 230px) minmax(0, 1fr) auto; min-height: 44px; align-items: center; }
+  .resumo { grid-column: auto; grid-row: auto; }
+}
+@media (min-width: 1200px) { .cabeca, .correio { grid-template-columns: 240px minmax(0, 1fr); } }
+@media print { .tela, .painel { height: auto; overflow: visible; } }

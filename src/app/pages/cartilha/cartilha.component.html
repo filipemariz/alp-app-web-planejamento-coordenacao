@@ -1,0 +1,238 @@
+<div class="container pagina">
+  <div class="cartilha-layout">
+    <nav class="indice">
+      @for (s of indice; track s.id) { <a [routerLink]="[]" [fragment]="s.id">{{ s.nome }}</a> }
+    </nav>
+
+    <article>
+      <!-- CAPA / PALAVRA INICIAL -->
+      <section class="secao" id="inicio">
+        <div class="hero" style="border-radius:var(--raio);padding:28px 22px;margin-bottom:16px">
+          <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start">
+            <div>
+              <div class="kicker" style="color:var(--amarelo)">{{ c.ORG }}</div>
+              <p style="margin:0;opacity:.9">Ministério dos Desbravadores · Coordenação</p>
+            </div>
+            <img src="emblema-p.webp" alt="" style="width:120px">
+          </div>
+          <h1 style="margin:14px 0 0">PLANEJAMENTO<br><span>ESTRATÉGICO</span></h1>
+          <div class="ano">2027</div>
+          <span class="chip" style="--c:var(--vermelho);margin-top:12px">Cartilha do Coordenador</span>
+          <b class="estreito" style="color:var(--amarelo);display:block">Reconstruir · Fortalecer · Expandir</b>
+          <p class="verso estreito" style="margin-top:14px">“{{ c.VERSICULOS[0].texto }}” <b style="font-style:normal;color:var(--amarelo)">{{ c.VERSICULOS[0].ref }}</b></p>
+        </div>
+
+        <div class="secao-cab" style="--c:#142652"><div class="kicker">Antes de começar</div><h2>Uma palavra inicial</h2></div>
+        <p><b>Querido coordenador, querida coordenadora,</b></p>
+        <p>Esta cartilha nasceu de um diagnóstico honesto do nosso campo. Os números mostram desafios sérios, mas também mostram que <b>não começamos do zero</b>: temos 170 clubes ativos e mais de 4.500 pessoas envolvidas no ministério.</p>
+        <p>Ela não é um manual pronto. É um <b>guia de trabalho</b> para pensarmos juntos, escolhermos prioridades e transformarmos a realidade dos nossos clubes em 2027.</p>
+        @for (v of c.VERSICULOS.slice(1); track v.ref) {
+          <div class="citacao" [style.--c]="v.cor"><div class="verso">“{{ v.texto }}”</div><small>{{ v.ref }}</small></div>
+        }
+        <h3 style="margin-top:20px"><app-ico nome="compass" />Como usar esta cartilha</h3>
+        <div class="grid g2">
+          <div class="card tinta" style="--c:#1E3A78"><b>1. Fundamentos</b><br><span class="pequeno">O que é planejar e quais ferramentas vamos usar.</span></div>
+          <div class="card tinta" style="--c:#C83232"><b>2. Diagnóstico</b><br><span class="pequeno">O retrato atual do nosso campo, em números.</span></div>
+          <div class="card tinta" style="--c:#1F5E3B"><b>3. Prioridades</b><br><span class="pequeno">O que fazer primeiro, como e quando.</span></div>
+          <div class="card tinta" style="--c:#1F7A93"><b>4. Plano de ação e calendário</b><br><span class="pequeno">Preenchidos em <a routerLink="/planejamento">Meu planejamento</a> e no <a routerLink="/calendario">Calendário</a>.</span></div>
+        </div>
+      </section>
+
+      <!-- PLANEJAMENTO x CALENDÁRIO -->
+      <section class="secao" id="planejamento">
+        <div class="secao-cab" style="--c:#1E3A78"><div class="kicker">Fundamentos · 1</div><h2>Planejamento ≠ Calendário</h2></div>
+        <p>Muitas vezes confundimos as duas coisas. Elas andam juntas, mas <b>não são a mesma coisa</b>.</p>
+        <div class="grid g2">
+          <div class="card tinta" style="--c:#1E3A78">
+            <h3><app-ico nome="map" />Planejamento</h3>
+            <p>É o <b>mapa</b>. Responde: <b>aonde queremos chegar e por quê?</b></p>
+            <ul><li>Parte do diagnóstico</li><li>Define prioridades e objetivos</li><li>Estabelece metas mensuráveis</li><li>Indica responsáveis e recursos</li></ul>
+          </div>
+          <div class="card tinta" style="--c:#8A6510">
+            <h3><app-ico nome="calendar-days" />Calendário</h3>
+            <p>É o <b>relógio</b>. Responde: <b>quando cada coisa vai acontecer?</b></p>
+            <ul><li>Distribui as ações no tempo</li><li>Organiza datas e eventos</li><li>Evita choque de programações</li><li>É consequência do planejamento</li></ul>
+          </div>
+        </div>
+        <div class="faixa" style="--c:#C83232"><span class="ico"><app-ico nome="lightbulb" /></span><span>Um calendário cheio de eventos não garante um ministério forte. <b>Primeiro decidimos para onde vamos; depois marcamos as datas.</b></span></div>
+        <h3>O caminho que vamos percorrer</h3>
+        <div class="caminho">
+          @for (e of c.CAMINHO; track e.nome; let ult = $last) {
+            <span class="et" [style.--c]="e.cor" [style.background]="e.cor"><app-ico [nome]="e.icone" />{{ e.nome }}</span>
+            @if (!ult) { <span class="seta">→</span> }
+          }
+        </div>
+        <p class="pequeno suave" style="margin-top:8px">Depois de acompanhar, voltamos ao diagnóstico: é um ciclo de melhoria contínua.</p>
+      </section>
+
+      <!-- MISSÃO -->
+      <section class="secao" id="missao">
+        <div class="secao-cab" style="--c:#1E3A78"><div class="kicker">Fundamentos · 2</div><h2>Missão, visão e valores</h2></div>
+        <p>Uma equipe que sabe <b>para que existe</b> e <b>aonde quer chegar</b> toma decisões melhores. Abaixo está uma proposta para validarmos juntos.</p>
+        <div class="grid g2">
+          <div class="card topo" style="--c:#1E3A78"><h3><app-ico nome="compass" />Nossa missão</h3><p>{{ c.MISSAO }}</p></div>
+          <div class="card topo" style="--c:#2E7D4B"><h3><app-ico nome="flag" />Nossa visão</h3><p>{{ c.VISAO }}</p></div>
+        </div>
+        <h3 style="margin-top:18px">Nossos valores</h3>
+        @for (v of c.VALORES; track v.nome) { <span class="chip" [style.--c]="v.cor">{{ v.nome }}</span> }
+      </section>
+
+      <!-- SMART -->
+      <section class="secao" id="metas">
+        <div class="secao-cab" style="--c:#1E3A78"><div class="kicker">Fundamentos · 3</div><h2>Metas mensuráveis</h2></div>
+        <p>Meta é o objetivo com <b>número e prazo</b>. Sem isso, não sabemos se avançamos. Uma boa meta segue o modelo <b>SMART</b> (sigla em inglês):</p>
+        <div class="smart">
+          @for (s of c.SMART; track s.letra) {
+            <div [style.--c]="s.cor"><b>{{ s.letra }}</b><strong>{{ s.nome }}</strong><em>{{ s.en }}</em><span>{{ s.desc }}</span></div>
+          }
+        </div>
+        <h3 style="margin-top:18px">Compare</h3>
+        @for (x of c.COMPARE; track x.ruim) {
+          <div class="grid g2" style="margin-bottom:10px">
+            <div class="card" style="background:#F7F8FA;box-shadow:none"><div class="kicker">Boa intenção</div>“{{ x.ruim }}”</div>
+            <div class="card tinta" style="--c:#2E7D4B"><div class="kicker" style="--c:#2E7D4B"><app-ico nome="circle-check" />Meta mensurável</div>“{{ x.boa }}”</div>
+          </div>
+        }
+        <div class="faixa" style="--c:#1F7A93"><span class="ico"><app-ico nome="target" /></span><span>Pergunta-teste: <b>no fim do ano, conseguiremos responder “sim” ou “não” a esta meta?</b> Se não, ela ainda precisa ser reescrita.</span></div>
+      </section>
+
+      <!-- SWOT -->
+      <section class="secao" id="swot">
+        <div class="secao-cab" style="--c:#1E3A78"><div class="kicker">Fundamentos · 4</div><h2>Diagnóstico com a matriz SWOT</h2></div>
+        <p>A matriz <b>SWOT</b> (em português, <b>FOFA</b>) ajuda a enxergar o cenário antes de decidir. Já começamos com alguns pontos do diagnóstico; <b>complete com a realidade do seu distrito/região</b> em <a routerLink="/planejamento" [queryParams]="{ etapa: 2 }">Meu planejamento</a>.</p>
+        <div class="grid g2">
+          @for (q of swot; track q.titulo) {
+            <div class="card tinta" [style.--c]="q.cor"><h3 style="margin:0">{{ q.titulo }}</h3><div class="pequeno suave">{{ q.sub }}</div>
+              <ul>@for (i of q.itens; track i) { <li>{{ i }}</li> }</ul></div>
+          }
+        </div>
+        <p class="pequeno suave" style="margin-top:10px"><b>Dica:</b> as forças e as oportunidades mostram onde apoiar o crescimento; as fraquezas e as ameaças mostram o que precisa ser protegido primeiro.</p>
+      </section>
+
+      <!-- 5W2H -->
+      <section class="secao" id="w2h">
+        <div class="secao-cab" style="--c:#1E3A78"><div class="kicker">Fundamentos · 5</div><h2>Plano de ação com o 5W2H</h2></div>
+        <p>Depois de escolher as prioridades, o <b>5W2H</b> transforma cada uma em um <b>plano de ação</b> claro. São sete perguntas simples:</p>
+        @for (w of c.W2H; track w.en) {
+          <div class="w2h-linha" [style.--c]="w.cor"><span class="en">{{ w.en }}</span><b>{{ w.pt }}</b><p>{{ w.ex }}</p></div>
+        }
+        <div class="faixa" style="--c:#1E3A78"><span class="ico"><app-ico nome="lightbulb" /></span><span>Se uma ação não tem <b>responsável</b> e <b>prazo</b>, ela ainda é só uma ideia.</span></div>
+      </section>
+
+      <!-- DIAGNÓSTICO -->
+      <section class="secao" id="diagnostico">
+        <div class="secao-cab" style="--c:#C83232"><div class="kicker">Diagnóstico</div><h2>O retrato do nosso campo</h2></div>
+        <div class="grid g3">
+          <div class="numero" style="--c:#142652"><b>{{ d.congregacoes }}</b><span>congregações no campo</span></div>
+          <div class="numero" style="--c:#2E7D4B"><b>{{ d.comClube }}</b><span>congregações <b>com</b> clube ({{ pct(d.comClube, d.congregacoes) | number:'1.1-1' }}%)</span></div>
+          <div class="numero" style="--c:#C83232"><b>{{ d.semClube }}</b><span>congregações <b>sem</b> clube ({{ pct(d.semClube, d.congregacoes) | number:'1.1-1' }}%)</span></div>
+        </div>
+        <h3 style="margin-top:20px"><app-ico nome="trending-down" />Movimento dos clubes</h3>
+        <div class="grid g4">
+          <div class="numero" style="--c:#2E7D4B"><b>{{ d.ativos }}</b><span>clubes ativos</span></div>
+          <div class="numero" style="--c:#4A5B68"><b>{{ d.fechadosTotal }}</b><span>clubes fechados (total)</span></div>
+          <div class="numero" style="--c:#C83232"><b>{{ d.fechados2026 }}</b><span>fechados em 2026</span></div>
+          <div class="numero" style="--c:#2E7D4B"><b>{{ d.abertos2026 }}</b><span>abertos em 2026</span></div>
+        </div>
+        <div class="faixa" style="--c:#C83232"><span class="ico"><app-ico nome="search" /></span><span>Saldo de <b>{{ d.abertos2026 - d.fechados2026 }}</b> clubes em 2026. Para cada clube aberto, <b>quase quatro foram fechados</b>.</span></div>
+
+        <h3><app-ico nome="users" />Nossa gente</h3>
+        <div style="display:flex;gap:4px;border-radius:14px;overflow:hidden">
+          <div class="numero" [style.flex]="d.jovens10a15" style="--c:#1E3A78;border-radius:0"><b>{{ d.jovens10a15 | number }}</b><span>10 a 15 anos</span></div>
+          <div class="numero" [style.flex]="d.maiores16" style="--c:#8A6510;border-radius:0"><b>{{ d.maiores16 | number }}</b><span>16 anos ou mais</span></div>
+        </div>
+        <p class="pequeno suave" style="margin-top:8px">Total de <b>{{ d.total | number }}</b> integrantes. O grupo de 16+ reúne líderes, diretores, conselheiros, instrutores e também jovens sem função definida.</p>
+
+        <h3 style="margin-top:18px"><app-ico nome="star" />Clube Excelente (Ranking)</h3>
+        <div class="card">
+          @for (r of ranking; track r.n) {
+            <div style="display:grid;grid-template-columns:minmax(120px,190px) 1fr 90px;gap:10px;align-items:center;margin:8px 0">
+              <span class="pequeno">{{ r.n }}</span>
+              <div class="barra" [style.--c]="r.c"><i [style.width.%]="pct(r.v, d.ativos)"></i></div>
+              <b class="pequeno" style="text-align:right">{{ r.v }} · {{ pct(r.v, d.ativos) | number:'1.1-1' }}%</b>
+            </div>
+          }
+          <p class="pequeno suave" style="margin:0">Percentuais sobre os 170 clubes ativos. Entre os que começaram, 56,5% chegaram às cinco estrelas.</p>
+        </div>
+
+        <h3 style="margin-top:18px">O que os números estão dizendo</h3>
+        <div class="grid g4">
+          @for (l of c.LEITURA; track l.titulo) { <div class="card topo" [style.--c]="l.cor"><h3 style="margin:0 0 4px">{{ l.titulo }}</h3><span class="pequeno">{{ l.texto }}</span></div> }
+        </div>
+      </section>
+
+      <!-- PRIORIDADES -->
+      <section class="secao" id="prioridades">
+        <div class="secao-cab" style="--c:#1F5E3B"><div class="kicker">Prioridades</div><h2>O que é mais urgente</h2></div>
+        <div class="faixa" style="--c:#142652"><span class="ico"><app-ico nome="search" /></span><span>Pergunta para começar a reunião: <b>“Se continuarmos trabalhando como hoje, como estará o nosso ministério em 2029?”</b></span></div>
+        <p>Não vamos resolver tudo ao mesmo tempo. As prioridades seguem <b>esta ordem</b>:</p>
+        @for (p of c.PRIORIDADES; track p.id) {
+          <a class="faixa" [style.--c]="p.cor" [routerLink]="[]" [fragment]="p.id" style="text-decoration:none;color:inherit;margin:8px 0">
+            <span class="prio-num" [style.--c]="p.cor">{{ p.num }}</span>
+            <span><b [style.color]="p.cor">{{ p.titulo }}</b><br><span class="pequeno">{{ p.resumo }}</span></span>
+          </a>
+        }
+        <h3 style="margin-top:18px">A lógica da transformação</h3>
+        <div class="grid g4">
+          @for (l of c.LOGICA; track l.nome; let i = $index) {
+            <div class="card topo" [style.--c]="l.cor"><div class="kicker"><app-ico nome="flag" />Etapa {{ i + 1 }}</div><h3 style="margin:2px 0 4px">{{ l.nome }}</h3><span class="pequeno">{{ l.texto }}</span></div>
+          }
+        </div>
+        <p class="centro pequeno suave" style="margin-top:10px">Não faz sentido abrir 20 clubes se continuarmos perdendo outros 19. <b>Primeiro estabilizamos; depois crescemos.</b></p>
+      </section>
+
+      @for (p of c.PRIORIDADES; track p.id) {
+        <section class="secao" [id]="p.id">
+          <div class="secao-cab" [style.--c]="p.cor"><div class="kicker">Prioridade {{ p.num }} · {{ p.projeto }}</div><h2>{{ p.titulo }}</h2></div>
+          <div class="card tinta" [style.--c]="p.cor"><h3 style="margin-bottom:6px"><app-ico nome="search" />Por que é prioridade</h3><p style="margin:0">{{ p.porque }}</p>
+            @if (p.id === 'p4') {
+              <div class="tabela-wrap" style="margin-top:12px"><table class="tab" style="min-width:0">
+                <tr><th style="background:#2E7D4B;color:#fff">Cat.</th><th style="background:#2E7D4B;color:#fff">Característica</th><th style="background:#2E7D4B;color:#fff">Estratégia</th></tr>
+                @for (a of c.CATEGORIAS_ABC; track a.cat) { <tr><td><b>{{ a.cat }}</b></td><td>{{ a.caracteristica }}</td><td><b style="color:#1F5E3B">{{ a.estrategia }}</b></td></tr> }
+              </table></div>
+            }
+          </div>
+          <div class="faixa" [style.--c]="p.cor" style="background:#fff;border:2px solid var(--c)"><span class="ico"><app-ico nome="target" /></span><span><b>Objetivo:</b> {{ p.objetivo }}</span></div>
+          <h3 [style.color]="p.cor">Como alcançar</h3>
+          <ol class="acoes-prio" [style.--c]="p.cor">@for (a of p.acoes; track a) { <li>{{ a }}</li> }</ol>
+          <div class="grid g3" style="margin-top:14px">
+            <div class="card tinta" [style.--c]="p.cor"><div class="kicker"><app-ico nome="calendar-days" />Quando</div>{{ p.quando }}</div>
+            <div class="card tinta" [style.--c]="p.cor"><div class="kicker"><app-ico nome="star" />Meta 2027</div><b>{{ p.meta }}</b></div>
+            <div class="card tinta" [style.--c]="p.cor"><div class="kicker"><app-ico nome="users" />Quem</div>{{ p.quem }}</div>
+          </div>
+          @if (p.frase) { <p class="frase" [style.--c]="p.cor">{{ p.frase }}</p> }
+        </section>
+      }
+
+      <!-- CRONOGRAMA -->
+      <section class="secao" id="cronograma">
+        <div class="secao-cab" style="--c:#1F7A93"><div class="kicker">Plano de ação</div><h2>Cronograma de 2027</h2></div>
+        <p>O ano dividido em <b>quatro ciclos</b>. Cada um prepara o seguinte.</p>
+        <div class="grid g2">
+          @for (t of c.TRIMESTRES; track t.nome) {
+            <div class="card topo" [style.--c]="t.cor"><div class="kicker">{{ t.meses }}</div><h3 style="margin:2px 0">{{ t.nome }}</h3><b [style.color]="t.cor">{{ t.fase }}</b>
+              <ul>@for (i of t.itens; track i) { <li>{{ i }}</li> }</ul></div>
+          }
+        </div>
+        <div class="faixa" style="--c:#1F7A93"><span class="ico"><app-ico nome="calendar-days" /></span><span><b>Ritmo de acompanhamento:</b> reunião mensal entre distritais e regionais, visita mensal ou bimestral aos clubes e um relatório mensal simples com os indicadores de cada clube.</span></div>
+      </section>
+
+      <!-- INDICADORES -->
+      <section class="secao" id="indicadores">
+        <div class="secao-cab" style="--c:#1F7A93"><div class="kicker">Plano de ação</div><h2>Indicadores de resultado</h2></div>
+        <p>O que não é medido não é acompanhado. Este é o <b>painel</b> que a coordenação vai acompanhar ao longo do ano.</p>
+        <div class="tabela-wrap"><table class="tab">
+          <tr><th>Indicador</th><th>Hoje</th><th>Meta 2027</th></tr>
+          @for (i of c.INDICADORES; track i.id) { <tr><td>{{ i.nome }}</td><td><b>{{ i.hoje }}</b></td><td><b style="color:var(--roxo)">{{ i.meta }}</b></td></tr> }
+        </table></div>
+        <p class="pequeno suave" style="margin-top:8px">* Número de cadastrados; precisa ser validado para saber quantos participam de fato. As metas são <b>propostas para discussão</b> e devem ser ajustadas com cada distrito/região.</p>
+        <div class="faixa" style="--c:#2E7D4B"><span class="ico"><app-ico nome="chart-column" /></span><span>Se as metas forem alcançadas, terminaremos 2027 com <b>saldo positivo</b>.</span></div>
+        <div class="hero centro" style="border-radius:var(--raio);padding:28px 20px">
+          <p style="font-size:1.1rem;margin:0">Nossa missão não é apenas abrir clubes.</p>
+          <h2 style="color:var(--amarelo);margin:4px 0 14px">É construir clubes que permaneçam!</h2>
+          <a class="btn amarelo" routerLink="/planejamento"><app-ico nome="target" />Começar meu planejamento</a>
+        </div>
+      </section>
+    </article>
+  </div>
+</div>

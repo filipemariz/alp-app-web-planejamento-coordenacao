@@ -1,0 +1,86 @@
+/* Tokens do design system. Mudou aqui? Mude também em design-system/tokens.json. */
+:root {
+  /* Cores */
+  --azul-base: #1E3A78;
+  --azul-escuro: #142652;
+  --azul-noite: #0E1A38;
+  --azul-medio: #2E5AA8;
+  --azul-claro: #DCE6F7;
+  --verde-patch: #1F5E3B;
+  --verde-base: #2E7D4B;
+  --verde-folha: #3E8E5A;
+  --verde-claro: #E2F0E6;
+  --ouro-base: #E5B82E;
+  --ouro-borda: #C99716;
+  --ouro-texto: #8A6510;
+  --ouro-claro: #FBF1D3;
+  --vermelho-base: #C83232;
+  --vermelho-escuro: #9E2424;
+  --vermelho-claro: #FBE6E4;
+  --ambar-base: #F2C929;
+  --turquesa-base: #2E9BB8;
+  --turquesa-texto: #1F7A93;
+  --turquesa-claro: #DFF1F5;
+  --barro-base: #9A4F2C;
+  --barro-claro: #F6E6DC;
+  --mangue-base: #5F6B1E;
+  --neutro-texto: #16202A;
+  --neutro-suave: #4A5B68;
+  --neutro-borda: #D6DEE4;
+  --neutro-campo: #8494A0;
+  --neutro-fundo: #F7F8FA;
+  --neutro-branco: #FFFFFF;
+  --neutro-areia: #F3E8C8;
+
+  /* Fonte */
+  --fonte-titulo: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --fonte-corpo: Inter, system-ui, sans-serif;
+
+  /* Texto */
+  --t-12: .75rem;
+  --t-14: .875rem;
+  --t-16: 1rem;
+  --t-20: 1.25rem;
+  --t-24: 1.5rem;
+  --t-32: 2rem;
+
+  /* Espaco */
+  --e-1: 4px;
+  --e-2: 8px;
+  --e-3: 12px;
+  --e-4: 16px;
+  --e-5: 24px;
+  --e-6: 32px;
+  --e-7: 48px;
+
+  /* Raio */
+  --raio-campo: 8px;
+  --raio-card: 8px;
+  --raio-pilula: 9999px;
+  --raio-arco: 50% 50% 12px 12px / 64% 64% 12px 12px;
+
+  /* Sombra */
+  --sombra-1: 0 1px 2px rgba(22, 32, 42, .06), 0 2px 8px rgba(22, 32, 42, .05);
+  --sombra-2: 0 12px 32px rgba(14, 26, 56, .22);
+  --sombra-ouro: 0 0 0 1px rgba(201, 151, 22, .35), 0 4px 16px rgba(229, 184, 46, .28);
+
+  /* Layout */
+  --lateral: 264px;
+  --lateral-recolhida: 76px;
+  --conteudo: 1160px;
+
+  /* Nomes usados nas telas: apontam para os tokens acima */
+  --navy: var(--azul-escuro);
+  --azul: var(--azul-base);
+  --vermelho: var(--vermelho-base);
+  --amarelo: var(--ambar-base);
+  --laranja: var(--ouro-texto);
+  --verde: var(--verde-base);
+  --roxo: var(--turquesa-texto);
+  --texto: var(--neutro-texto);
+  --suave: var(--neutro-suave);
+  --linha: var(--neutro-borda);
+  --fundo: var(--neutro-fundo);
+  --raio: var(--raio-card);
+  --sombra: var(--sombra-1);
+}

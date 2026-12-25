@@ -1,0 +1,25 @@
+{
+  "indexes": [
+    { "collectionGroup": "eventos", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "nivel", "order": "ASCENDING" }, { "fieldPath": "meses", "arrayConfig": "CONTAINS" }] },
+    { "collectionGroup": "eventos", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "regiao", "order": "ASCENDING" }, { "fieldPath": "meses", "arrayConfig": "CONTAINS" }] },
+    { "collectionGroup": "eventos", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "nivel", "order": "ASCENDING" }, { "fieldPath": "regiao", "order": "ASCENDING" }, { "fieldPath": "meses", "arrayConfig": "CONTAINS" }] },
+    { "collectionGroup": "eventos", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "distritoId", "order": "ASCENDING" }, { "fieldPath": "meses", "arrayConfig": "CONTAINS" }] },
+    { "collectionGroup": "eventos", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "nivel", "order": "ASCENDING" }, { "fieldPath": "distritoId", "order": "ASCENDING" }, { "fieldPath": "meses", "arrayConfig": "CONTAINS" }] },
+    { "collectionGroup": "eventos", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "clubeId", "order": "ASCENDING" }, { "fieldPath": "meses", "arrayConfig": "CONTAINS" }] },
+    { "collectionGroup": "mensagens", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "para", "arrayConfig": "CONTAINS" }, { "fieldPath": "criadoEm", "order": "DESCENDING" }] },
+    { "collectionGroup": "mensagens", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "de", "order": "ASCENDING" }, { "fieldPath": "criadoEm", "order": "DESCENDING" }] },
+    { "collectionGroup": "postagens", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "regiao", "order": "ASCENDING" }, { "fieldPath": "criadoEm", "order": "DESCENDING" }] },
+    { "collectionGroup": "postagens", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "uid", "order": "ASCENDING" }, { "fieldPath": "visita.momento", "order": "ASCENDING" }, { "fieldPath": "visita.data", "order": "ASCENDING" }] },
+    { "collectionGroup": "postagens", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "regiao", "order": "ASCENDING" }, { "fieldPath": "visita.momento", "order": "ASCENDING" }, { "fieldPath": "visita.data", "order": "ASCENDING" }] },
+    { "collectionGroup": "postagens", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "regiao", "order": "ASCENDING" }, { "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "criadoEm", "order": "DESCENDING" }] },
+    { "collectionGroup": "postagens", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "criadoEm", "order": "DESCENDING" }] },
+    { "collectionGroup": "postagens", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "reqId", "order": "ASCENDING" }, { "fieldPath": "criadoEm", "order": "DESCENDING" }] },
+    { "collectionGroup": "postagens", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "regiao", "order": "ASCENDING" }, { "fieldPath": "reqId", "order": "ASCENDING" }, { "fieldPath": "criadoEm", "order": "DESCENDING" }] },
+    { "collectionGroup": "postagens", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "reqId", "order": "ASCENDING" }, { "fieldPath": "criadoEm", "order": "DESCENDING" }] }
+  ],
+  "fieldOverrides": [
+    { "collectionGroup": "partes", "fieldPath": "dados", "indexes": [] },
+    { "collectionGroup": "fotos", "fieldPath": "dados", "indexes": [] },
+    { "collectionGroup": "fotosPerfil", "fieldPath": "dados", "indexes": [] }
+  ]
+}

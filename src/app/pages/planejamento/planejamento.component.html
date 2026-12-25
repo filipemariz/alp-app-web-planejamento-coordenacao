@@ -1,0 +1,158 @@
+<div class="container pagina">
+  <div class="cab-pg"><img src="ilustra/marco-zero.svg" alt="" width="200" height="160"><div>
+    <div class="kicker" style="--c:var(--azul)">Meu planejamento 2027</div>
+    <h1>{{ plano?.distrito || 'Planejamento do distrito/região' }}</h1>
+  </div></div>
+
+  <div class="passos nao-imprimir">
+    @for (e of etapas; track e.id; let i = $index) {
+      <button class="passo" [class.atual]="etapa() === i" [class.feito]="feito(e.id)" (click)="irPara(i)">
+        <i>{{ feito(e.id) ? '✓' : i + 1 }}</i>{{ e.nome }}
+      </button>
+    }
+  </div>
+
+  @if (plano; as p) {
+    @if (erro()) { <div class="erro">{{ erro() }}</div> }
+    @if (mensagem()) { <div class="ok" style="margin-bottom:12px">{{ mensagem() }}</div> }
+
+    @switch (etapas[etapa()].id) {
+
+      @case ('identificacao') {
+        <div class="card topo" style="--c:#142652">
+          <h3><app-ico nome="id-card" />Identificação</h3>
+          <div class="grid g2">
+            <label class="campo"><span>Distrito / região</span><input [(ngModel)]="p.distrito" [readonly]="distritoFixo"></label>
+            <label class="campo"><span>Coordenador(a)</span><input [(ngModel)]="p.coordenador"></label>
+          </div>
+          <p class="pequeno suave">Antes de continuar, leia as seções <a routerLink="/cartilha" fragment="diagnostico">Diagnóstico</a> e <a routerLink="/cartilha" fragment="prioridades">Prioridades</a> da cartilha.</p>
+        </div>
+      }
+
+      @case ('missao') {
+        <div class="grid g2">
+          <div class="card topo" style="--c:#1E3A78"><h3><app-ico nome="compass" />Missão (proposta)</h3><p>{{ missao }}</p></div>
+          <div class="card topo" style="--c:#2E7D4B"><h3><app-ico nome="flag" />Visão (proposta)</h3><p>{{ visao }}</p></div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <label class="campo"><span><app-ico nome="lightbulb" />Ajustes da nossa equipe à missão, visão e valores</span>
+            <textarea rows="5" [(ngModel)]="p.missaoAjustes" placeholder="O que vocês mudariam ou acrescentariam?"></textarea></label>
+        </div>
+      }
+
+      @case ('swot') {
+        <p>Complete a matriz com a realidade do seu distrito/região.</p>
+        <div class="grid g2">
+          @for (q of swotQuadros; track q.chave) {
+            <div class="card tinta" [style.--c]="q.cor">
+              <h3 style="margin:0">{{ q.titulo }}</h3><div class="pequeno suave" style="margin-bottom:10px">{{ q.sub }}</div>
+              <div class="lista-ed">
+                @for (x of p.swot[q.chave]; track $index; let i = $index) {
+                  <div class="item">
+                    <input [(ngModel)]="p.swot[q.chave][i]" placeholder="Escreva um ponto…">
+                    <button class="x" (click)="delSwot(q.chave, i)" aria-label="Remover">✕</button>
+                  </div>
+                }
+              </div>
+              <div class="acoes-linha" style="margin-top:8px">
+                <button class="btn peq sec" (click)="addSwot(q.chave)">+ Adicionar</button>
+                <button class="btn peq sec" (click)="usarExemplos(q.chave)">Usar exemplos da cartilha</button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      @case ('prioridades') {
+        <p>Escolha as <b>3 prioridades</b> do seu distrito/região. Você pode usar as da cartilha ou escrever outras.</p>
+        <div class="grid g2" style="margin-bottom:16px">
+          @for (p of prioridadesCartilha; track p.id) {
+            <div class="faixa" [style.--c]="p.cor" style="margin:0"><span class="prio-num" [style.--c]="p.cor">{{ p.num }}</span><span><b [style.color]="p.cor">{{ p.titulo }}</b><br><span class="pequeno">{{ p.resumo }}</span></span></div>
+          }
+        </div>
+        @for (x of p.prioridades; track $index; let i = $index) {
+          <div class="card" style="margin-bottom:12px">
+            <label class="campo"><span>Prioridade {{ i + 1 }}</span><input [(ngModel)]="p.prioridades[i]" placeholder="Escreva a prioridade"></label>
+            <div class="acoes-linha">
+              @for (p of prioridadesCartilha; track p.id) {
+                <button class="btn peq" [style.background]="p.cor" (click)="usarPrioridade(i, p.titulo)">{{ p.num }}. {{ p.titulo }}</button>
+              }
+            </div>
+          </div>
+        }
+      }
+
+      @case ('metas') {
+        <p>Defina as metas do seu distrito/região. Nas colunas <b>Junho</b> e <b>Dezembro</b>, registre o resultado quando chegar a hora.</p>
+        <div class="tabela-wrap">
+          <table class="tab">
+            <tr><th>Indicador</th><th>Campo hoje</th><th>Meta do campo</th><th>Meta do distrito/região</th><th>Junho</th><th>Dezembro</th></tr>
+            @for (ind of indicadores; track ind.id) {
+              <tr>
+                <td>{{ ind.nome }}</td>
+                <td><b>{{ ind.hoje }}</b></td>
+                <td style="color:var(--roxo);font-weight:700">{{ ind.meta }}</td>
+                <td><input [(ngModel)]="p.metas[ind.id].meta"></td>
+                <td><input [(ngModel)]="p.metas[ind.id].junho"></td>
+                <td><input [(ngModel)]="p.metas[ind.id].dezembro"></td>
+              </tr>
+            }
+          </table>
+        </div>
+        <div class="faixa" style="--c:#1F7A93"><span class="ico"><app-ico nome="target" /></span><span>Lembre do modelo <b>SMART</b>: específica, mensurável, alcançável, relevante e com prazo.</span></div>
+      }
+
+      @case ('acoes') {
+        <p>Transforme cada prioridade em ações com o <b>5W2H</b>. Informe a data principal e envie a ação ao calendário.</p>
+        @for (a of p.acoes; track $index; let i = $index) {
+          <div class="card topo" style="--c:#8A6510;margin-bottom:16px">
+            <div class="acoes-linha" style="justify-content:space-between;margin-bottom:8px">
+              <h3 style="margin:0">Ação {{ i + 1 }}</h3>
+              <button class="btn peq perigo" (click)="delAcao(i)">Remover</button>
+            </div>
+            <div class="grid g2">
+              @for (w of w2h; track w.campo) {
+                <label class="campo"><span [style.color]="w.cor">{{ w.pt }} <small class="suave">({{ w.en }})</small></span>
+                  <input [ngModel]="campo(a, w.campo)" (ngModelChange)="setCampo(a, w.campo, $event)" [placeholder]="w.ex"></label>
+              }
+              <label class="campo"><span><app-ico nome="calendar-days" />Data principal no calendário</span><input type="date" min="2027-01-01" max="2027-12-31" [(ngModel)]="a.data"></label>
+            </div>
+            <button class="btn peq verde" (click)="enviarAoCalendario(a, i)" [disabled]="enviadas().has(i)">
+              <app-ico [nome]="enviadas().has(i) ? 'circle-check' : 'calendar-days'" />{{ enviadas().has(i) ? 'Enviada ao calendário' : 'Enviar ao calendário' }}
+            </button>
+          </div>
+        }
+        <button class="btn sec" (click)="addAcao()">+ Nova ação</button>
+        <div class="card" style="margin-top:16px">
+          <h3 style="margin-top:0"><app-ico nome="paperclip" />Fotos e arquivos do planejamento</h3>
+          <app-anexos [uid]="uid" ref="plano" origem="Planejamento" />
+        </div>
+      }
+
+      @case ('compromisso') {
+        <div class="card topo" style="--c:#9A4F2C">
+          <h3><app-ico nome="handshake" />Pacto de compromisso</h3>
+          <p>Assumimos, diante de Deus e da nossa equipe, o compromisso de trabalhar por estas metas em 2027.</p>
+          <label style="display:flex;gap:10px;align-items:center;margin:12px 0"><input type="checkbox" [(ngModel)]="p.compromisso.aceito"> <b>Assumimos este compromisso</b></label>
+          <div class="grid g2">
+            <label class="campo"><span>Coordenador(a)</span><input [(ngModel)]="p.compromisso.nome"></label>
+            <label class="campo"><span>Data</span><input type="date" [(ngModel)]="p.compromisso.data"></label>
+          </div>
+          <button class="btn verde" (click)="concluirTudo()">Concluir e abrir meu calendário <app-ico nome="calendar-days" /></button>
+        </div>
+      }
+    }
+
+    <div class="acoes-linha nao-imprimir" style="margin-top:20px;justify-content:space-between">
+      <button class="btn sec" [disabled]="etapa() === 0" (click)="irPara(etapa() - 1)">← Voltar</button>
+      <div class="acoes-linha">
+        <button class="btn sec" [disabled]="salvando()" (click)="salvar()"><app-ico nome="save" />Salvar</button>
+        @if (etapa() < etapas.length - 1) {
+          <button class="btn" [disabled]="salvando()" (click)="salvar(true)">{{ salvando() ? 'Salvando…' : 'Salvar e avançar →' }}</button>
+        }
+      </div>
+    </div>
+  } @else {
+    <p class="suave">Carregando…</p>
+  }
+</div>

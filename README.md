@@ -29,6 +29,10 @@ firebase login
 npm start            # abre em http://localhost:4200
 ```
 
+### Testar sem mexer nos dados reais (opcional)
+
+Precisa de Java instalado. Em `src/environments/environment.ts`, mude `usarEmuladores` para `true`, rode `npm run emuladores` em um terminal e `npm start` em outro. **Volte para `false` antes de publicar.**
+
 ## 3. Publicar na internet
 
 ```bash
@@ -37,22 +41,72 @@ npm run deploy       # compila e publica o site + regras do Firestore
 
 O endereço vai ser algo como `https://SEU-PROJETO.web.app`.
 
-## 4. Tornar alguém administrador
+## 4. Criar o administrador (coordenação geral)
 
-1. A pessoa cria o acesso normalmente pelo site (**Primeiro acesso**).
-2. No console do Firebase → **Firestore** → coleção `users` → abra o documento dela.
-3. Mude o campo `papel` de `coordenador` para `geral`.
-4. Ela sai e entra de novo no site. Vai aparecer o menu **Administrador**.
+O login autorizado fica em `emailAdmin()`, no `firestore.rules`. Com Node.js 22.18+:
 
-As regras impedem que alguém se torne administrador pelo próprio site.
+```bash
+node scripts/criar-admin.mjs <usuario> <ano-de-nascimento> "<Nome>"   # reserva o login
+npm run deploy                                            # publica site e regras
+node scripts/criar-admin.mjs <usuario> <ano-de-nascimento> "<Nome>"   # cria o perfil de administrador
+```
+
+A primeira execução termina com `permission-denied` se as regras ainda não foram publicadas. É esperado: ela garante que ninguém registre esse usuário antes. O administrador entra pela aba **Entrar**, com o usuário e o ano de nascimento, como os demais.
+
+Para tornar administrador alguém que já tem cadastro: console do Firebase → **Firestore** → `users` → documento da pessoa → mude `papel` para `geral`.
+
+## Distritos e regiões
+
+No primeiro acesso a pessoa diz se é coordenador(a) distrital ou regional e escolhe na lista. Cada distrito e cada região aceita **um só coordenador**; os já escolhidos aparecem bloqueados. As regras do Firestore garantem isso mesmo se duas pessoas escolherem ao mesmo tempo.
+
+- **Mudar a lista:** edite `src/app/data/regioes.ts` e a função `vagas()` em `firestore.rules`.
+- **Trocar o coordenador de um distrito/região:** no console do Firebase, apague o documento em `vagas` (ex.: `distrito-olinda`) e o documento da pessoa anterior em `users`.
 
 ## Estrutura dos dados (Firestore)
 
 | Coleção | Documento | Quem lê | Quem escreve |
 |---|---|---|---|
-| `users/{uid}` | nome, usuário, distrito/região, papel | o próprio e o administrador | o próprio (sem poder mudar o papel) |
+| `users/{uid}` | nome, usuário, tipo, distrito/região, papel | o próprio e o administrador | o próprio (sem poder mudar papel nem distrito/região) |
+| `vagas/{id}` | `uid` de quem ocupa cada distrito/região | todos, até sem login | quem se cadastra, uma única vez |
 | `planos/{uid}` | SWOT, prioridades, metas, ações 5W2H, compromisso | o próprio e o administrador | o próprio |
-| `eventos/{id}` | data, atividade, local, responsável, tipo, `uid` | o dono e o administrador | o dono |
+| `eventos/{id}` | data, atividade, nível, situação, convidados | conforme a hierarquia (abaixo) | o dono; o superior só aprova |
+| `contatos/{uid}` | nome, função e lugar de cada pessoa | todos com login | o próprio e o administrador |
+| `fotosPerfil/{uid}` | foto de perfil (256 × 256) | todos com login | o próprio; o administrador só remove |
+| `clubes/{id}` | nome, distrito, região | todos com login | administrador |
+| `mensagens/{id}` | assunto, corpo, destinatários, conversa e as marcas de cada pessoa (lida, estrela, arquivada, lixeira) | quem enviou e quem recebeu | quem envia; depois, cada um só muda as próprias marcas |
+| `rascunhos/{id}` | mensagem ainda não enviada | o próprio | o próprio |
+| `objetivos/{id}`, `planosAnuais/{uid}` | objetivos, missão e visão com aprovação | a linha de coordenação | o próprio; o superior só aprova |
+| `postagens`, `comentarios`, `fotos` | Comunidade: Coordenador Excelente e visitas a clubes | todos com login | regionais postam no Excelente; geral, regionais e distritais postam visitas; todos curtem e comentam |
+| `chats/{uidA_uidB}` e `chats/{id}/falas` | mensagens diretas do Chat | só as duas pessoas da conversa | só as duas pessoas da conversa |
+| `canais/{id}` e `canais/{id}/falas` | canais do Chat | quem participa do canal (abaixo) | quem participa do canal |
+| `leituras/{uid}` | até quando a pessoa leu cada canal | o próprio | o próprio |
+| `arquivos/{id}` e `arquivos/{id}/partes/{n}` | imagens e documentos do Chat e do E-mail | quem enviou e quem recebeu | quem enviou |
+| `noticias/{id}` | banner de próximos eventos | todos com login | administrador |
+| `progresso/{uid}` | pontos do cartão | todos com login | administrador, ao dar o visto |
+| `anexos/{id}` e `anexos/{id}/partes/{n}` | fotos e arquivos, divididos em partes | o dono e o administrador | o dono |
+
+## Coordenação (módulos trazidos do dbv-next)
+
+Hierarquia: **coordenação geral → regional → distrital → diretor de clube**.
+
+- **Calendário:** todos veem o campo; cada um vê os níveis acima e abaixo na própria linha. Datas de quem não é da geral aguardam a aprovação do superior direto (ou do próximo, se a função estiver vaga). Uma data com **🔒 Travar a agenda** impede os níveis abaixo de marcar no mesmo dia; sem a trava, só avisa.
+- **E-mail:** correio interno do site; nada sai para Gmail, Outlook etc. No código e no banco ele se chama `mensagens`. Cada um escreve para a própria linha de coordenação. Pedidos, convites e decisões chegam por ele. As respostas formam uma conversa; estrela, arquivo e lixeira valem só para quem marcou, e nada é apagado do banco. A busca olha os e-mails já carregados (50 recebidos e 50 enviados por vez).
+- **Objetivos:** missão, visão e metas do ano, com aprovação. O planejamento em 7 etapas continua privado (dono e administrador).
+- **Comunidade:** feed em tela cheia, uma postagem por vez (Excelente e visitas), que se passa deslizando, com a roda do mouse ou com as setas. O “+” discreto posta uma visita; os eventos e as próximas visitas ficam no Início. Uma visita pode ser agenda (“Vou visitar”) ou relato (“Já visitei”); não passa por visto, não dá pontos e não altera o calendário. Só visitas podem ser apagadas, por quem postou ou pelo administrador.
+- **Nosso campo:** cada um vê os seus liderados: o geral, todo o campo; o regional, a sua região; o distrital, os clubes do seu distrito; o diretor não tem mapa. É o que a tela mostra; `clubes`, `contatos` e `postagens` seguem abertos a quem tem login. tocar em uma região ou distrito aproxima o mapa e abre o painel com visitas, clubes e objetivos. A meta é de 2 visitas por clube no ano; o anel fica verde a partir de 70%, amarelo de 40% a 69% e vermelho abaixo disso. Contam os “Já visitei” da Comunidade ou, se for maior, o requisito 2 do Excelente com visto. As faixas e a leitura dos prazos ficam em `src/app/regras/campo.ts`.
+- **Chat:** em tempo real, com canais fixos e mensagens diretas entre quaisquer duas pessoas com acesso ativo. Canais: `geral` (todos), um por região e um por distrito. O geral participa do `geral` e das regiões; o regional, da sua região e dos distritos dela; o distrital e o diretor, da sua região e do seu distrito. A regra está em `canaisDe()` (`src/app/core/chat.service.ts`) e em `noCanal()` (`firestore.rules`); mude nos dois. É separado do E-mail, que segue a linha de coordenação. Mensagens do chat não podem ser editadas nem apagadas; os arquivos enviados, sim, por quem enviou.
+- **Arquivos no Chat e no E-mail:** imagens, PDF, Word e Excel; vídeo e áudio, não. Até 5 por mensagem, 5 MB cada e 15 MB por pessoa (`src/app/core/arquivos.service.ts`). Não ficam no rascunho do e-mail. Encaminhar um e-mail copia os arquivos.
+- **Banner do Início:** o administrador posta notícias de eventos, que saem sozinhas depois do último dia. A do Campori DSA 2027 vem com o site (`src/app/core/noticias.service.ts` e `public/noticias/`).
+- **Coordenador Excelente:** regras em `src/app/regras/excelente.ts`. Os pontos entram com o visto da coordenação geral.
+- **Usuários:** diretores de clube são cadastrados pelo administrador, depois de cadastrar o clube em **Estrutura**. Desativar tira o acesso, libera a vaga e mantém os dados.
+
+O bloqueio de datas é conferido no navegador e de novo na aprovação; as permissões são garantidas pelo `firestore.rules`. Trocar o ano de nascimento de alguém não é possível pelo site: apague a conta no console (Authentication) e cadastre de novo.
+
+## Fotos e arquivos (sem custo)
+
+O Cloud Storage do Firebase exige plano com cobrança. Por isso os arquivos ficam no próprio Firestore, dentro do limite gratuito de 1 GiB do banco inteiro. As fotos são reduzidas antes do envio. Limites do planejamento e do calendário: 5 MB por arquivo e 15 MB por coordenador; Chat e E-mail têm outros 15 MB por pessoa. São ajustáveis em `src/app/core/anexos.service.ts` (o de 5 MB também está em `firestore.rules`).
+
+Mantenha o projeto no plano **Spark**: nele não há cobrança. Se o limite gratuito for atingido, o site para de gravar até liberar espaço ou renovar a cota do dia.
 
 ## Sobre o login com ano de nascimento
 
@@ -72,3 +126,7 @@ Não mude `emailDomain` nem a regra da senha depois que houver usuários cadastr
 - Calendário: `src/app/pages/calendario/` (o `agenda.component.ts` é usado também pelo administrador)
 - Administrador: `src/app/pages/geral/`
 # alp-app-web-planejamento-coordenacao
+
+## Visual
+
+O visual segue o emblema da Associação Leste Pernambucana. Cores, letras, ilustrações e peças estão explicadas em `design-system/GUIA.md`. Os valores ficam em `src/tokens.css`, com cópia em `design-system/tokens.json`.
