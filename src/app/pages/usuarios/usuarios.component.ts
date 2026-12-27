@@ -86,7 +86,7 @@ import { IcoComponent } from '../../ui/ico.component';
           @if (!clubes().length) { <p class="pequeno suave">Nenhum clube cadastrado. Cadastre primeiro em <a routerLink="/estrutura">Estrutura do campo</a>.</p> }
         }
       }
-      <div style="border:1px solid var(--linha);border-radius:12px;padding:10px 14px;margin-bottom:12px"><b class="pequeno"><app-ico nome="calendar-days" />Importar calendário (opcional)</b>
+      <div style="border:1px solid var(--linha);border-radius: var(--raio-card);padding:10px 14px;margin-bottom:12px"><b class="pequeno"><app-ico nome="calendar-days" />Importar calendário (opcional)</b>
         <p class="pequeno suave" style="margin:2px 0 8px">Arquivo JSON com as datas da pessoa. Entram já aprovadas; repetidas são ignoradas.</p>
         <input #arq type="file" accept=".json,application/json" hidden (change)="ler(arq)">
         <div class="acoes-linha"><button class="btn peq sec" (click)="arq.click()">Escolher arquivo</button><button class="btn peq sec" (click)="modelo()">Baixar modelo</button>@if (agenda.length) { <span class="tag" style="--c:#2E7D4B">{{ agenda.length }} datas prontas</span> }</div>

@@ -3,7 +3,9 @@ import { addDoc, collection, deleteDoc, doc, getDocs, orderBy, query, where } fr
 import { dayKey } from '../regras/datas';
 import { AuthService } from './auth.service';
 import { ComunidadeService } from './comunidade.service';
-import { Aviso } from './erros';
+import { entrada, formulario, lerLista } from './esquemas/base';
+import { noticia, noticiaEntrada } from './esquemas/dados';
+import { noticiaForm } from './esquemas/formularios';
 import { ExcelenteService } from './excelente.service';
 import { db, exigirConexao } from './firebase';
 
@@ -41,21 +43,18 @@ export class NoticiasService {
   /** Do evento mais próximo para o mais distante. */
   async listar(): Promise<Noticia[]> {
     const r = await getDocs(query(collection(db, 'noticias'), where('dataFim', '>=', dayKey(new Date())), orderBy('dataFim')));
-    return [...this.fixas(), ...r.docs.map((d) => ({ ...(d.data() as Omit<Noticia, 'id'>), id: d.id }))].sort((a, b) => a.data.localeCompare(b.data));
+    return [...this.fixas(), ...lerLista(r, noticia)].sort((a, b) => a.data.localeCompare(b.data));
   }
 
   async publicar(n: Pick<Noticia, 'titulo' | 'data' | 'dataFim' | 'local' | 'texto'>, poster: File | null): Promise<void> {
     const fim = n.dataFim || n.data;
-    if (!n.titulo.trim()) throw new Aviso('Escreva o nome do evento.');
-    if (!/^20\d{2}-\d{2}-\d{2}$/.test(n.data)) throw new Aviso('Escolha a data do evento.');
-    if (fim < n.data) throw new Aviso('O último dia precisa ser depois do primeiro.');
-    if (fim < dayKey(new Date())) throw new Aviso('Esse evento já passou.');
+    formulario(noticiaForm(dayKey(new Date())), { ...n, dataFim: fim });
     exigirConexao();
     const foto = poster ? await this.fotos.enviarFoto(poster) : null;
     try {
-      await addDoc(collection(db, 'noticias'), {
+      await addDoc(collection(db, 'noticias'), entrada(noticiaEntrada, {
         titulo: n.titulo.trim(), data: n.data, dataFim: fim, local: n.local.trim(), texto: n.texto.trim(), foto, uid: this.auth.eu()!.uid, criadoEm: new Date().toISOString(),
-      } satisfies Omit<Noticia, 'id'>);
+      } satisfies Omit<Noticia, 'id'>));
     } catch (e) {
       if (foto) await this.comunidade.descartarFotos([foto]);
       throw e;

@@ -4,6 +4,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { PlanoService } from '../../core/plano.service';
 import { EventosService, eventoVazio } from '../../core/eventos.service';
+import { problema } from '../../core/esquemas/base';
+import { acaoForm, compromissoForm } from '../../core/esquemas/formularios';
 import { textoErro } from '../../core/erros';
 import { Acao, Categoria, MetaDistrito, Plano, Swot, acaoVazia } from '../../core/models';
 import { AnexosComponent } from '../anexos/anexos.component';
@@ -35,7 +37,7 @@ export class PlanejamentoComponent implements OnInit {
   readonly swotQuadros: { chave: ChaveSwot; titulo: string; sub: string; cor: string }[] = [
     { chave: 'forcas', titulo: 'Forças', sub: 'internas · o que temos de bom', cor: '#2E7D4B' },
     { chave: 'fraquezas', titulo: 'Fraquezas', sub: 'internas · o que precisa melhorar', cor: '#C83232' },
-    { chave: 'oportunidades', titulo: 'Oportunidades', sub: 'externas · portas abertas', cor: '#1E3A78' },
+    { chave: 'oportunidades', titulo: 'Oportunidades', sub: 'externas · portas abertas', cor: '#1F5FA6' },
     { chave: 'ameacas', titulo: 'Ameaças', sub: 'externas · riscos ao redor', cor: '#8A6510' },
   ];
   readonly swotExemplos = SWOT_EXEMPLOS;
@@ -52,7 +54,8 @@ export class PlanejamentoComponent implements OnInit {
 
   async ngOnInit() {
     this.uid = this.auth.user()?.uid ?? '';
-    const p = await this.planos.carregar(this.uid);
+    let p: Plano;
+    try { p = await this.planos.carregar(this.uid); } catch (e) { this.erro.set(textoErro(e)); return; }
     const perfil = this.auth.perfil();
     // Quem escolheu a vaga na lista fica sempre com o nome dela; cadastros antigos ainda podem editar.
     this.distritoFixo = !!perfil?.vaga;
@@ -94,10 +97,8 @@ export class PlanejamentoComponent implements OnInit {
   setCampo(a: Acao, c: string, v: string) { (a as any)[c] = v; }
 
   async enviarAoCalendario(a: Acao, i: number) {
-    if (!a.data || !a.oque.trim()) {
-      this.erro.set('Preencha “O quê?” e a data da ação para enviá-la ao calendário.');
-      return;
-    }
+    const falta = problema(acaoForm, { oque: a.oque, data: a.data });
+    if (falta) { this.erro.set(falta); return; }
     const cat = this.categoriaDaAcao(a);
     this.erro.set('');
     try {
@@ -141,8 +142,8 @@ export class PlanejamentoComponent implements OnInit {
       this.mensagem.set('Salvo com sucesso ✔');
       if (concluir && this.etapa() < ETAPAS.length - 1) this.irPara(this.etapa() + 1);
       return true;
-    } catch {
-      this.erro.set('Não foi possível salvar. Verifique a internet e tente de novo.');
+    } catch (e) {
+      this.erro.set(textoErro(e));
       return false;
     } finally {
       this.salvando.set(false);
@@ -153,10 +154,8 @@ export class PlanejamentoComponent implements OnInit {
 
   async concluirTudo() {
     if (!this.plano) return;
-    if (!this.plano.compromisso.aceito || !this.plano.compromisso.nome.trim()) {
-      this.erro.set('Marque o compromisso e escreva o nome do coordenador(a).');
-      return;
-    }
+    const falta = problema(compromissoForm, this.plano.compromisso);
+    if (falta) { this.erro.set(falta); return; }
     if (!this.plano.compromisso.data) this.plano.compromisso.data = new Date().toISOString().slice(0, 10);
     if (!(await this.salvar(true))) return;
     this.router.navigateByUrl('/calendario');

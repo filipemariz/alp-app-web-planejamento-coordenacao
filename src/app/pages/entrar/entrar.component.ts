@@ -2,6 +2,8 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService, REGRA_SENHA } from '../../core/auth.service';
+import { problema } from '../../core/esquemas/base';
+import { cadastroForm, entrarForm } from '../../core/esquemas/formularios';
 import { CampoSenhaComponent } from '../../ui/campo-senha.component';
 import { REGIOES, TipoCoordenador, VAGAS } from '../../data/regioes';
 
@@ -14,7 +16,7 @@ import { REGIOES, TipoCoordenador, VAGAS } from '../../data/regioes';
     <div class="login-arte">
       <div class="login-texto">
         <img class="emblema" src="emblema.webp" alt="Associação Leste Pernambucana" width="1052" height="670">
-        <div class="kicker" style="color:var(--amarelo)">Ministério dos Desbravadores</div>
+        <div class="kicker" style="color:#fff">Ministério dos Desbravadores</div>
         <h1>Planejamento Estratégico <span>2027</span></h1>
         <p class="verso">“Confia ao Senhor as tuas obras, e os teus desígnios serão estabelecidos.” <b>Pv 16:3</b></p>
       </div>
@@ -132,18 +134,11 @@ export class EntrarComponent {
     if (this.carregando()) return;
     this.erro.set('');
     this.ok.set('');
-    const eUser = AuthService.validarUsuario(this.username);
-    if (eUser) { this.erro.set(eUser); return; }
-    if (!this.senha) { this.erro.set('Informe a senha.'); return; }
     const vaga = VAGAS.find((v) => v.id === this.vagaId());
-    if (this.modo() === 'cadastro') {
-      if (this.nome.trim().length < 3) { this.erro.set('Informe seu nome.'); return; }
-      if (!this.tipo()) { this.erro.set('Informe se você é coordenador(a) distrital ou regional.'); return; }
-      if (!vaga) { this.erro.set(this.tipo() === 'regional' ? 'Escolha a sua região.' : 'Escolha o seu distrito.'); return; }
-      const eSenha = AuthService.validarSenha(this.senha, this.username);
-      if (eSenha) { this.erro.set(eSenha); return; }
-      if (this.senha !== this.repetida) { this.erro.set('As duas senhas estão diferentes.'); return; }
-    }
+    const e = this.modo() === 'entrar'
+      ? problema(entrarForm, { username: this.username, senha: this.senha })
+      : problema(cadastroForm, { username: this.username, nome: this.nome, tipo: this.tipo(), vaga: vaga?.id ?? '', senha: this.senha, repetida: this.repetida });
+    if (e) { this.erro.set(e); return; }
     this.carregando.set(true);
     try {
       if (this.modo() === 'entrar') {

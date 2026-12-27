@@ -1,5 +1,7 @@
 import { Component, inject, input, output, signal } from '@angular/core';
 import { AuthService, REGRA_SENHA } from '../../core/auth.service';
+import { problema } from '../../core/esquemas/base';
+import { trocaSenhaForm } from '../../core/esquemas/formularios';
 import { CampoSenhaComponent } from '../../ui/campo-senha.component';
 
 /** Formulário de senha nova. Usado na troca obrigatória e em Meu perfil. */
@@ -33,10 +35,8 @@ export class TrocarSenhaComponent {
   async salvar() {
     if (this.ocupado()) return;
     this.erro.set('');
-    const e = AuthService.validarSenha(this.senha, this.auth.perfil()?.username ?? '');
+    const e = problema(trocaSenhaForm, { username: this.auth.perfil()?.username ?? '', senha: this.senha, repetida: this.repetida, pedirAtual: this.pedir() || this.pedirAtual(), atual: this.atual });
     if (e) { this.erro.set(e); return; }
-    if (this.senha !== this.repetida) { this.erro.set('As duas senhas novas estão diferentes.'); return; }
-    if ((this.pedir() || this.pedirAtual()) && !this.atual) { this.erro.set('Informe a senha atual.'); return; }
     this.ocupado.set(true);
     try {
       await this.auth.trocarSenha(this.senha, this.atual);

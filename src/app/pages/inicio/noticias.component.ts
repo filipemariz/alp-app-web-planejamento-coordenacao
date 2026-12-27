@@ -8,38 +8,38 @@ import { Noticia, NoticiasService } from '../../core/noticias.service';
 import { dayKey } from '../../regras/datas';
 import { IcoComponent } from '../../ui/ico.component';
 
-/** Banner com as notícias dos próximos eventos. A coordenação geral publica; todos veem. */
+/** Banner com as notícias dos próximos eventos. Publica a coordenação geral e quem tem a permissão; todos veem. */
 @Component({
   selector: 'app-noticias',
   standalone: true,
   imports: [FormsModule, IcoComponent],
   styles: [`
     :host { display: block; min-width: 0; }
-    .banner { display: grid; grid-template-columns: 112px 1fr; width: 100%; padding: 0; overflow: hidden; border: 1px solid var(--linha); border-radius: 12px; background: #fff; box-shadow: var(--sombra-1); font: inherit; color: var(--texto); text-align: left; cursor: pointer; }
-    .banner:hover { border-color: var(--azul-base); }
-    .poster { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
-    .sem { display: grid; place-items: center; background: linear-gradient(180deg, var(--azul-escuro), var(--azul-medio)); color: var(--ambar-base); font-size: 2.2rem; }
+    .banner { display: grid; grid-template-columns: 112px 1fr; width: 100%; padding: 0; border: 0; background: none; font: inherit; color: var(--texto); text-align: left; cursor: pointer; }
+    .banner:hover b { text-decoration: underline; }
+    .poster { display: block; border-radius: var(--raio-card); width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+    .sem { display: grid; place-items: center; background: var(--azul-escuro); color: var(--ambar-base); font-size: 2.2rem; }
     .sem app-ico { margin: 0; }
     .dados { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px; font-size: var(--t-14); line-height: 1.35; }
     .dados b { font: 700 1rem/1.25 var(--fonte-titulo); overflow-wrap: anywhere; }
     .troca { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; }
-    .grande { display: block; width: 100%; max-height: 66vh; object-fit: contain; margin-bottom: 12px; border-radius: 8px; }
+    .grande { display: block; width: 100%; max-height: 66vh; object-fit: contain; margin-bottom: 12px; border-radius: var(--raio-card); }
     .par { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    @media (min-width: 640px) { .banner { grid-template-columns: 200px 1fr; } .dados { justify-content: center; gap: 8px; padding: 20px 24px; font-size: 1rem; } .dados b { font-size: 1.5rem; } }`],
+    @media (min-width: 640px) { .banner { grid-template-columns: 128px 1fr; } .dados { padding: 0 18px; font-size: .95rem; } }`],
   template: `
   <section aria-label="Notícias dos próximos eventos">
-    <h2 class="kicker">Próximos eventos</h2>
+    <div class="cab-sec" style="margin-bottom:16px"><h2>Próximo evento</h2>@if (lista().length > 1) { <span class="pequeno suave" aria-live="polite">{{ pos() + 1 }} de {{ lista().length }}</span> }</div>
     @if (atual(); as n) {
       <button type="button" class="banner" (click)="janela.set('ver')">
         @if (imagem(n); as u) { <img class="poster" [src]="u" [alt]="'Poster: ' + n.titulo"> } @else { <span class="poster sem"><app-ico nome="tent" /></span> }
         <span class="dados"><b>{{ n.titulo }}</b><span>{{ periodo(n) }}</span>@if (n.local) { <span class="suave">{{ n.local }}</span> }<span class="tag" style="--c:#8A6510;margin:4px 0 0">{{ falta(n) }}</span></span>
       </button>
       @if (lista().length > 1) {
-        <div class="troca"><button type="button" class="btn peq sec" (click)="passar(-1)">Anterior</button><span class="pequeno suave" aria-live="polite">{{ pos() + 1 }} de {{ lista().length }}</span><button type="button" class="btn peq sec" (click)="passar(1)">Próxima</button></div>
+        <div class="troca"><button type="button" class="btn peq sec" (click)="passar(-1)">Anterior</button><button type="button" class="btn peq sec" (click)="passar(1)">Próxima</button></div>
       }
     } @else { <p class="pequeno suave">Nenhum evento anunciado.</p> }
     @if (erro() && !janela()) { <div class="erro" role="alert" style="margin-top:8px">{{ erro() }}</div> }
-    @if (geral) { <button type="button" class="btn peq sec bloco" style="margin-top:8px" (click)="nova()"><app-ico nome="plus" folha="icones-comunidade" />Postar notícia</button> }
+    @if (publica) { <button type="button" class="btn peq sec bloco" style="margin-top:8px" (click)="nova()"><app-ico nome="plus" folha="icones-comunidade" />Postar notícia</button> }
   </section>
 
   @if (janela() === 'ver' && atual()) {
@@ -50,7 +50,7 @@ import { IcoComponent } from '../../ui/ico.component';
       @if (atual()!.texto) { <p class="quebra">{{ atual()!.texto }}</p> }
       @if (erro()) { <div class="erro" role="alert">{{ erro() }}</div> }
       <div class="acoes-linha" style="justify-content:flex-end">
-        @if (geral && !atual()!.arquivo) {
+        @if (publica && !atual()!.arquivo) {
           @if (confirmando()) { <span class="pequeno">Apagar esta notícia?</span><button type="button" class="btn perigo" [disabled]="ocupado()" (click)="apagar(atual()!)">Sim, apagar</button> }
           @else { <button type="button" class="btn perigo" (click)="confirmando.set(true)">Apagar</button> }
         }
@@ -78,7 +78,7 @@ import { IcoComponent } from '../../ui/ico.component';
 export class NoticiasComponent implements OnInit, OnDestroy {
   private servico = inject(NoticiasService);
   private fotos = inject(ExcelenteService);
-  readonly geral = inject(AuthService).isGeral();
+  readonly publica = inject(AuthService).pode('noticias');
   readonly periodo = (n: Noticia) => quando({ ...n, diaInteiro: true });
   // As que vêm com o site aparecem na hora, sem esperar o banco.
   lista = signal<Noticia[]>(this.servico.fixas());

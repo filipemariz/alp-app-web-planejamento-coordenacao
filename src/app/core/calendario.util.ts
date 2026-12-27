@@ -1,7 +1,7 @@
 import { Evento } from './models';
 
 export const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
-export const CORES_MES = ['#C83232', '#9A4F2C', '#8A6510', '#5F6B1E', '#2E7D4B', '#1F5E3B', '#1F7A93', '#2A6A9E', '#2E5AA8', '#1E3A78', '#142652', '#9E2424'];
+export const CORES_MES = ['#C83232', '#9A4F2C', '#8A6510', '#5F6B1E', '#2E7D4B', '#1F5E3B', '#1F7A93', '#2A6A9E', '#2E77C4', '#1F5FA6', '#1B4F8A', '#9E2424'];
 export const SEMANA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 export const FASES = ['Recuperar e organizar', 'Fortalecer e desenvolver', 'Expandir e consolidar', 'Avaliar e projetar'];
 

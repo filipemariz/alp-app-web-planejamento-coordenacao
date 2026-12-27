@@ -1,6 +1,7 @@
 import { Component, ElementRef, OnDestroy, OnInit, computed, inject, input, signal } from '@angular/core';
 import { tamanhoLegivel } from '../core/anexos.service';
-import { ArquivosService, ehImagem, fichasCertas } from '../core/arquivos.service';
+import { ArquivosService, ehImagem } from '../core/arquivos.service';
+import { fichasCertas } from '../core/esquemas/dados';
 import { textoErro } from '../core/erros';
 import { Arquivo } from '../core/models';
 import { IcoComponent } from './ico.component';
@@ -13,10 +14,10 @@ import { IcoComponent } from './ico.component';
   styles: [`
     :host { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
     .item { display: flex; flex-direction: column; align-items: flex-start; max-width: 100%; }
-    .foto { display: block; padding: 0; border: 1px solid var(--linha); border-radius: 8px; overflow: hidden; background: var(--fundo); cursor: zoom-in; }
+    .foto { display: block; padding: 0; border: 1px solid var(--linha); border-radius: var(--raio-card); overflow: hidden; background: var(--fundo); cursor: zoom-in; }
     /* Tamanho fixo: a conversa não pula quando a imagem chega. */
     .foto img, .vaga { display: grid; place-items: center; width: 230px; height: 230px; max-width: 100%; padding: 8px; border-radius: 0; font-size: var(--t-14); } .foto img { padding: 0; object-fit: cover; }
-    .doc { display: flex; align-items: center; gap: 10px; width: 270px; max-width: 100%; min-height: 56px; padding: 8px 12px 8px 8px; border: 1px solid var(--linha); border-radius: 8px; background: #fff; font: inherit; font-size: var(--t-14); line-height: 1.3; color: var(--texto); text-align: left; cursor: pointer; }
+    .doc { display: flex; align-items: center; gap: 10px; width: 270px; max-width: 100%; min-height: 56px; padding: 8px 12px 8px 8px; border: 1px solid var(--linha); border-radius: var(--raio-card); background: #fff; font: inherit; font-size: var(--t-14); line-height: 1.3; color: var(--texto); text-align: left; cursor: pointer; }
     .doc:hover { border-color: var(--azul-base); }
     .sigla { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 6px; background: var(--c); color: #fff; font: 800 .68rem/1 var(--fonte-titulo); }
     .doc .txt { min-width: 0; } .doc b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
@@ -88,7 +89,7 @@ export class ArquivosComponent implements OnInit, OnDestroy {
     else if (this.falhas().has(a.id)) { this.falhas.update((s) => new Set([...s].filter((x) => x !== a.id))); this.carregar(a); }
   }
   ext(a: Arquivo) { return a.nome.split('.').pop()!.toUpperCase().slice(0, 4); }
-  cor(a: Arquivo) { const e = this.ext(a); return e === 'PDF' ? '#C83232' : e.startsWith('XLS') ? '#2E7D4B' : '#2E5AA8'; }
+  cor(a: Arquivo) { const e = this.ext(a); return e === 'PDF' ? '#C83232' : e.startsWith('XLS') ? '#2E7D4B' : '#2E77C4'; }
   async baixar(a: Arquivo) {
     this.erro.set('');
     this.ocupado.set(a.id);

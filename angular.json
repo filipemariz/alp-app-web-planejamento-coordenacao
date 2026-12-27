@@ -13,6 +13,7 @@
         "build": {
           "builder": "@angular-devkit/build-angular:application",
           "options": {
+            "allowedCommonJsDependencies": ["property-expr", "tiny-case", "toposort"],
             "outputPath": "dist/planejamento",
             "index": "src/index.html",
             "browser": "src/main.ts",

@@ -4,9 +4,11 @@ import { ArquivosService } from '../../core/arquivos.service';
 import { AuthService } from '../../core/auth.service';
 import { ChatService } from '../../core/chat.service';
 import { ContatosService } from '../../core/contatos.service';
+import { CursosService } from '../../core/cursos.service';
 import { FotoPerfilService } from '../../core/foto-perfil.service';
 import { MensagensService } from '../../core/mensagens.service';
 import { UsuariosService } from '../../core/usuarios.service';
+import { ignorados } from '../../core/esquemas/base';
 import { MenuService } from './menu.service';
 import { FotoComponent } from '../../ui/foto.component';
 import { IcoComponent } from '../../ui/ico.component';
@@ -49,7 +51,7 @@ const lerRecolhido = () => { try { return localStorage.getItem(CHAVE) === '1'; }
       </div>
     </aside>
 
-    <main class="principal" [attr.inert]="aberto() ? '' : null"><router-outlet /></main>
+    <main class="principal" [attr.inert]="aberto() ? '' : null">@if (ignorados().size) { <div class="erro" role="alert" style="margin:12px 16px 0">{{ ignorados().size === 1 ? 'Um registro está' : ignorados().size + ' registros estão' }} com dados inválidos no banco e não {{ ignorados().size === 1 ? 'aparece' : 'aparecem' }} aqui.{{ auth.isGeral() ? '' : ' Avise a coordenação geral.' }} <button type="button" class="btn peq sec" (click)="limparAviso()">Fechar</button></div> }<router-outlet /></main>
 
     <nav class="nav-mob" aria-label="Atalhos">
       @for (l of menu.barra(); track l.url) {
@@ -62,12 +64,15 @@ const lerRecolhido = () => { try { return localStorage.getItem(CHAVE) === '1'; }
 export class ShellComponent implements OnInit, OnDestroy {
   auth = inject(AuthService);
   menu = inject(MenuService);
+  readonly ignorados = ignorados;
+  limparAviso() { ignorados.set(new Set()); }
   msgs = inject(MensagensService);
   private contatos = inject(ContatosService);
   private chat = inject(ChatService);
   private usuarios = inject(UsuariosService);
   private fotos = inject(FotoPerfilService);
   private arquivos = inject(ArquivosService);
+  private cursos = inject(CursosService);
   private router = inject(Router);
 
   /** Computador: menu largo ou só ícones (a escolha fica guardada no aparelho). Celular: gaveta. */
@@ -104,6 +109,8 @@ export class ShellComponent implements OnInit, OnDestroy {
     this.contatos.esquecer();
     this.fotos.esquecer();
     this.arquivos.esquecer();
+    this.cursos.esquecer();
+    this.limparAviso();
     this.msgs.naoLidas.set(0);
     await this.router.navigateByUrl('/entrar');
   }

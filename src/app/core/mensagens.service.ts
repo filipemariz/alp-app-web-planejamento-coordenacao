@@ -6,6 +6,9 @@ import { ContatosService } from './contatos.service';
 import { Aviso } from './erros';
 import { mesmaLinha } from './escopo';
 import { db, exigirConexao } from './firebase';
+import { entrada, formulario, lerLista } from './esquemas/base';
+import { comFichas, mensagem, mensagemEntrada, rascunho, rascunhoEntrada } from './esquemas/dados';
+import { emailForm } from './esquemas/formularios';
 import { Arquivo, Mensagem, Rascunho, TipoMensagem } from './models';
 import { Marca, naEntrada, naoLida } from '../regras/conversas';
 
@@ -26,7 +29,7 @@ export class MensagensService {
     const uid = this.auth.eu()!.uid;
     const filtro = caixa === 'entrada' ? where('para', 'array-contains', uid) : where('de', '==', uid);
     const r = await getDocs(query(collection(db, 'mensagens'), filtro, orderBy('criadoEm', 'desc'), ...(antesDe ? [startAfter(antesDe)] : []), limit(PAGINA)));
-    const lista = r.docs.map((d) => ({ ...(d.data() as Omit<Mensagem, 'id'>), id: d.id }));
+    const lista = lerLista(r, mensagem, { preparar: comFichas });
     if (caixa === 'entrada' && !antesDe) this.contar(lista);
     return lista;
   }
@@ -40,8 +43,7 @@ export class MensagensService {
   /** "novos": arquivos do aparelho. "anexos": os do e-mail encaminhado, copiados para quem vai receber poder abrir. */
   async escrever({ para, assunto, corpo, conversa, respondeA, anexos = [] }: Pick<Rascunho, 'para' | 'assunto' | 'corpo' | 'conversa' | 'respondeA' | 'anexos'>, novos: File[] = []): Promise<void> {
     const eu = this.auth.eu()!;
-    if (!para.length) throw new Aviso('Escolha ao menos um destinatário.');
-    if (!assunto.trim() || !(corpo.trim() || novos.length || anexos.length)) throw new Aviso('Preencha o assunto e o texto do e-mail.');
+    formulario(emailForm, { para, assunto, corpo, arquivos: novos.length + anexos.length });
     const pessoas = await this.contatos.listar();
     if (!para.every((u) => pessoas.some((c) => c.uid === u && c.ativo && (u === respondeA || mesmaLinha(eu, c))))) {
       throw new Aviso('Você só pode escrever para a sua linha de coordenação.');
@@ -77,14 +79,14 @@ export class MensagensService {
   async carregarRascunhos(): Promise<void> {
     this.rascunhos.set([]);
     const r = await getDocs(query(collection(db, 'rascunhos'), where('uid', '==', this.auth.eu()!.uid)));
-    this.rascunhos.set(r.docs.map((d) => ({ ...(d.data() as Omit<Rascunho, 'id'>), id: d.id })).sort((a, b) => b.atualizadoEm.localeCompare(a.atualizadoEm)));
+    this.rascunhos.set(lerLista(r, rascunho, { preparar: comFichas }).sort((a, b) => b.atualizadoEm.localeCompare(a.atualizadoEm)));
   }
   /** Devolve o id, para as próximas gravações irem no mesmo documento. */
   async salvarRascunho(r: Rascunho): Promise<string> {
     exigirConexao();
     const ref = r.id ? doc(db, 'rascunhos', r.id) : doc(collection(db, 'rascunhos'));
     const { id: _, ...dados } = { ...r, uid: this.auth.eu()!.uid, atualizadoEm: new Date().toISOString() };
-    await setDoc(ref, dados);
+    await setDoc(ref, entrada(rascunhoEntrada, dados));
     this.rascunhos.update((l) => [{ ...dados, id: ref.id }, ...l.filter((x) => x.id !== ref.id)]);
     return ref.id;
   }
@@ -95,6 +97,6 @@ export class MensagensService {
 
   private async gravar(para: string[], assunto: string, corpo: string, tipo: TipoMensagem, conversa: string | null = null, anexos: Arquivo[] = []): Promise<void> {
     const eu = this.auth.eu()!;
-    await addDoc(collection(db, 'mensagens'), { de: eu.uid, deNome: eu.nome, para, assunto, corpo, tipo, lidoPor: [], criadoEm: new Date().toISOString(), ...(conversa ? { conversa } : {}), ...(anexos.length ? { anexos } : {}) });
+    await addDoc(collection(db, 'mensagens'), entrada(mensagemEntrada, { de: eu.uid, deNome: eu.nome, para, assunto, corpo, tipo, lidoPor: [], criadoEm: new Date().toISOString(), ...(conversa ? { conversa } : {}), ...(anexos.length ? { anexos } : {}) }));
   }
 }

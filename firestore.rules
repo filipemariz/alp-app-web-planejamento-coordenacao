@@ -10,6 +10,10 @@ service cloud.firestore {
     function souDono(uid) { return ativo() && request.auth.uid == uid; }
     function isGeral() { return ativo() && eu().papel == 'geral'; }
 
+    // Tarefas da geral liberadas a outras pessoas: 'cursos', 'noticias', 'clubes' e 'visto'.
+    function tenho(p) { return ativo() && p in get(/databases/$(database)/documents/permissoes/$(request.auth.uid)).data.itens; }
+    function pode(p) { return isGeral() || tenho(p); }
+
     // Único login que pode criar o próprio perfil como administrador (scripts/criar-admin.mjs).
     function emailAdmin() { return 'fabio.mariz@planejamento-alpe.app'; }
 
@@ -195,11 +199,43 @@ service cloud.firestore {
 
     match /clubes/{id} {
       allow read: if ativo();
-      allow create, update: if isGeral()
+      // Com a permissão, só na própria região (regional) ou no próprio distrito.
+      function meuLugar(d) {
+        return isGeral() || (cargoDe(eu()) == 'regional' ? (regiaoDe(eu()) != null && d.regiao == regiaoDe(eu()))
+          : (distritoDe(eu()) != null && d.distritoId == distritoDe(eu())));
+      }
+      allow create, update: if pode('clubes') && meuLugar(request.resource.data) && (resource == null || meuLugar(resource.data))
         && request.resource.data.nome is string && request.resource.data.nome.size() >= 2 && request.resource.data.nome.size() <= 80
         && request.resource.data.distritoId.matches('distrito-.*')
         && vagaNaRegiao(request.resource.data.distritoId, request.resource.data.regiao);
       allow delete: if false;
+    }
+
+    // ---------- Permissões: itens = { tarefa: uid de quem liberou } ----------
+    // A geral libera tudo a todos. O regional repassa o que recebeu aos distritais da região e só tira o que ele deu.
+    match /permissoes/{uid} {
+      function meuDistrital(u) {
+        return cargoDe(eu()) == 'regional' && cargoDe(u) == 'distrital' && regiaoDe(eu()) != null && regiaoDe(u) == regiaoDe(eu());
+      }
+      function antes(p) { return resource == null ? null : resource.data.itens.get(p, null); }
+      function depois(p) { return request.resource.data.itens.get(p, null); }
+      function daGeral(p) { return depois(p) == antes(p) || depois(p) == null || depois(p) == request.auth.uid; }
+      function doRegional(p) {
+        return depois(p) == antes(p)
+          || (depois(p) == null && antes(p) == request.auth.uid)
+          || (antes(p) == null && depois(p) == request.auth.uid && tenho(p));
+      }
+      function formaCerta(d) {
+        return d.keys().hasOnly(['itens', 'em']) && d.em is string && d.em.size() <= 40
+          && d.itens is map && d.itens.keys().hasOnly(['cursos', 'noticias', 'clubes', 'visto']);
+      }
+      allow get: if ativo() && (request.auth.uid == uid || isGeral() || meuDistrital(usuario(uid)));
+      allow list, delete: if isGeral();
+      allow create, update: if ativo() && request.auth.uid != uid && formaCerta(request.resource.data)
+        && usuario(uid).papel != 'geral' && usuario(uid).get('status', 'ativo') == 'ativo'
+        && (isGeral()
+          ? (daGeral('cursos') && daGeral('noticias') && daGeral('clubes') && daGeral('visto'))
+          : (meuDistrital(usuario(uid)) && doRegional('cursos') && doRegional('noticias') && doRegional('clubes') && doRegional('visto')));
     }
 
     // ---------- Planejamento em 7 etapas: só o dono e a coordenação geral ----------
@@ -253,10 +289,10 @@ service cloud.firestore {
         && request.resource.data.para is list && request.resource.data.para.size() >= 1 && request.resource.data.para.size() <= 250
         && request.resource.data.assunto.size() <= 250 && request.resource.data.corpo.size() <= 6000
         && request.resource.data.lidoPor.size() == 0 && tipoCerto(request.resource.data);
-      // "Aviso" é só da coordenação geral; "decisão", só de quem coordena a pessoa.
+      // "Aviso" é só da coordenação geral; "decisão", só de quem coordena a pessoa ou dá o visto.
       function tipoCerto(d) {
         return d.tipo in ['mensagem', 'convite', 'aprovacao'] || eu().papel == 'geral'
-          || (d.tipo == 'decisao' && d.para.size() == 1 && coordeno(usuario(d.para[0])));
+          || (d.tipo == 'decisao' && d.para.size() == 1 && (coordeno(usuario(d.para[0])) || tenho('visto')));
       }
       function coordeno(u) {
         return (cargoDe(eu()) == 'regional' && cargoDe(u) in ['distrital', 'diretor'] && regiaoDe(u) == regiaoDe(eu()))
@@ -371,7 +407,7 @@ service cloud.firestore {
     // ---------- Banner do Início: notícias dos próximos eventos ----------
     match /noticias/{id} {
       allow read: if ativo();
-      allow create: if isGeral() && request.resource.data.uid == request.auth.uid
+      allow create: if pode('noticias') && request.resource.data.uid == request.auth.uid
         && request.resource.data.keys().hasOnly(['titulo', 'data', 'dataFim', 'local', 'texto', 'foto', 'uid', 'criadoEm'])
         && request.resource.data.titulo is string && request.resource.data.titulo.size() >= 1 && request.resource.data.titulo.size() <= 120
         && request.resource.data.data.matches('20[0-9]{2}-[0-9]{2}-[0-9]{2}') && request.resource.data.dataFim.matches('20[0-9]{2}-[0-9]{2}-[0-9]{2}')
@@ -380,7 +416,26 @@ service cloud.firestore {
         && request.resource.data.texto is string && request.resource.data.texto.size() <= 2000
         && (request.resource.data.foto == null || request.resource.data.foto is string);
       allow update: if false;
-      allow delete: if isGeral();
+      allow delete: if pode('noticias');
+    }
+
+    // ---------- Estudos: cadastra quem é da geral ou tem a permissão ----------
+    match /cursos/{id} {
+      function cursoValido(d) {
+        return d.keys().hasOnly(['titulo', 'trilha', 'descricao', 'publico', 'foto', 'aulas', 'destaque', 'uid', 'criadoEm'])
+          && d.titulo is string && d.titulo.size() >= 1 && d.titulo.size() <= 120
+          && d.trilha is string && d.trilha.size() >= 1 && d.trilha.size() <= 60
+          && d.descricao is string && d.descricao.size() <= 2000
+          && d.publico is string && d.publico.size() <= 120
+          && (d.foto == null || d.foto is string)
+          && d.aulas is list && d.aulas.size() <= 60
+          && d.destaque is bool
+          && d.criadoEm is string && d.criadoEm.size() <= 40;
+      }
+      allow read: if ativo();
+      allow create: if pode('cursos') && request.resource.data.uid == request.auth.uid && cursoValido(request.resource.data);
+      allow update: if pode('cursos') && cursoValido(request.resource.data) && !mudou().hasAny(['uid', 'criadoEm']);
+      allow delete: if pode('cursos');
     }
 
     // ---------- Objetivos e aprovação do planejamento anual ----------
@@ -430,7 +485,7 @@ service cloud.firestore {
         (mudou().hasOnly(['curtidas']) && soEuNaLista(resource.data.curtidas, request.resource.data.curtidas))
         || (mudou().hasOnly(['comentarios']) && (request.resource.data.comentarios - resource.data.comentarios) in [1, -1]
           && request.resource.data.comentarios >= 0)
-        || (isGeral() && resource.data.status == 'pendente' && mudou().hasOnly(['status', 'pontos', 'nota', 'validadoPor', 'validadoEm'])));
+        || ((isGeral() || (tenho('visto') && resource.data.uid != request.auth.uid)) && resource.data.status == 'pendente' && mudou().hasOnly(['status', 'pontos', 'nota', 'validadoPor', 'validadoEm'])));
       // Só visitas podem ser apagadas: as do Excelente são o comprovante dos pontos.
       allow delete: if ativo() && resource.data.status == 'publicada' && (resource.data.uid == request.auth.uid || isGeral());
     }
@@ -443,15 +498,24 @@ service cloud.firestore {
     }
     match /fotos/{id} {
       allow get: if ativo();
-      allow create: if souDono(request.resource.data.uid) && cargoDe(eu()) != 'diretor'
+      // Diretores só enviam a capa de cursos e o poster de notícias, quando têm a permissão.
+      allow create: if souDono(request.resource.data.uid) && (cargoDe(eu()) != 'diretor' || tenho('cursos') || tenho('noticias'))
         && request.resource.data.keys().hasOnly(['uid', 'dados'])
         && request.resource.data.dados is bytes && request.resource.data.dados.size() <= 700 * 1024;
       allow delete: if souDono(resource.data.uid);
     }
-    // Os pontos só entram com o visto da coordenação geral.
+    // Os pontos só entram com o visto da coordenação geral ou de quem tem a permissão.
     match /progresso/{uid} {
+      function umRequisito(campo) {
+        return request.resource.data[campo].diff(resource == null ? {} : resource.data.get(campo, {})).affectedKeys().size() <= 1;
+      }
       allow read: if ativo();
       allow write: if isGeral();
+      // Quem recebeu a permissão: um requisito por vez e nunca no próprio cartão.
+      allow create, update: if tenho('visto') && request.auth.uid != uid
+        && request.resource.data.keys().hasOnly(['uid', 'nome', 'regiao', 'registros', 'vistos'])
+        && request.resource.data.uid == uid && request.resource.data.regiao == regiaoDe(usuario(uid))
+        && umRequisito('registros') && umRequisito('vistos');
     }
 
     // Fotos e arquivos: a ficha em anexos/{id} e o conteúdo dividido em partes

@@ -3,7 +3,7 @@ export const ORG = 'Associação Leste Pernambucana';
 
 export const VERSICULOS = [
   { texto: 'Confia ao Senhor as tuas obras, e os teus desígnios serão estabelecidos.', ref: 'Provérbios 16:3', cor: '#8A6510' },
-  { texto: '…qual de vós, pretendendo construir uma torre, não se assenta primeiro para calcular a despesa…?', ref: 'Lucas 14:28', cor: '#1E3A78' },
+  { texto: '…qual de vós, pretendendo construir uma torre, não se assenta primeiro para calcular a despesa…?', ref: 'Lucas 14:28', cor: '#1F5FA6' },
   { texto: 'Deus é um Deus de ordem. Tudo o que se relaciona com o Céu está em perfeita ordem.', ref: 'Ellen G. White · Patriarcas e Profetas, p. 376', cor: '#2E7D4B' },
 ];
 
@@ -11,7 +11,7 @@ export const CAMINHO = [
   { nome: 'Diagnóstico', cor: '#C83232', icone: 'search' },
   { nome: 'Prioridades', cor: '#8A6510', icone: 'target' },
   { nome: 'Metas', cor: '#2E7D4B', icone: 'chart-column' },
-  { nome: 'Plano 5W2H', cor: '#1E3A78', icone: 'circle-check' },
+  { nome: 'Plano 5W2H', cor: '#1F5FA6', icone: 'circle-check' },
   { nome: 'Calendário', cor: '#1F7A93', icone: 'calendar-days' },
   { nome: 'Acompanhar', cor: '#9A4F2C', icone: 'compass' },
 ];
@@ -24,7 +24,7 @@ export const VALORES = [
   { nome: 'Acompanhamento próximo', cor: '#C83232' },
   { nome: 'Formação de líderes', cor: '#8A6510' },
   { nome: 'Excelência', cor: '#2E7D4B' },
-  { nome: 'Trabalho em equipe', cor: '#1E3A78' },
+  { nome: 'Trabalho em equipe', cor: '#1F5FA6' },
   { nome: 'Fé e serviço', cor: '#1F7A93' },
 ];
 
@@ -32,7 +32,7 @@ export const SMART = [
   { letra: 'S', nome: 'Específica', en: 'Specific', desc: 'Diz exatamente o que será feito.', cor: '#C83232' },
   { letra: 'M', nome: 'Mensurável', en: 'Measurable', desc: 'Tem um número para conferir.', cor: '#8A6510' },
   { letra: 'A', nome: 'Alcançável', en: 'Achievable', desc: 'É desafiadora, mas possível.', cor: '#2E7D4B' },
-  { letra: 'R', nome: 'Relevante', en: 'Relevant', desc: 'Ataca uma prioridade real.', cor: '#1E3A78' },
+  { letra: 'R', nome: 'Relevante', en: 'Relevant', desc: 'Ataca uma prioridade real.', cor: '#1F5FA6' },
   { letra: 'T', nome: 'Temporal', en: 'Time-bound', desc: 'Tem prazo para acontecer.', cor: '#1F7A93' },
 ];
 
@@ -53,7 +53,7 @@ export const W2H = [
   { en: 'Why', pt: 'Por quê?', campo: 'porque', ex: 'Para evitar novos fechamentos.', cor: '#8A6510' },
   { en: 'Where', pt: 'Onde?', campo: 'onde', ex: 'Nas igrejas de cada distrito.', cor: '#2E7D4B' },
   { en: 'When', pt: 'Quando?', campo: 'quando', ex: 'De fevereiro a abril de 2027.', cor: '#9A4F2C' },
-  { en: 'Who', pt: 'Quem?', campo: 'quem', ex: 'Coordenador distrital, com apoio do regional.', cor: '#1E3A78' },
+  { en: 'Who', pt: 'Quem?', campo: 'quem', ex: 'Coordenador distrital, com apoio do regional.', cor: '#1F5FA6' },
   { en: 'How', pt: 'Como?', campo: 'como', ex: 'Visita com as 5 perguntas do diagnóstico e plano de 90 dias.', cor: '#1F7A93' },
   { en: 'How much', pt: 'Quanto?', campo: 'quanto', ex: 'Combustível e material: R$ ____ por distrito.', cor: '#9A4F2C' },
 ] as const;
@@ -77,7 +77,7 @@ export const DIAGNOSTICO = {
 export const LEITURA = [
   { titulo: 'Sustentação', texto: 'Estamos perdendo clubes mais rápido do que abrimos.', cor: '#C83232' },
   { titulo: 'Engajamento', texto: 'Seis em cada dez clubes estão fora do Ranking.', cor: '#8A6510' },
-  { titulo: 'Liderança', texto: 'Há muita gente com 16+ que pode ser formada.', cor: '#1E3A78' },
+  { titulo: 'Liderança', texto: 'Há muita gente com 16+ que pode ser formada.', cor: '#1F5FA6' },
   { titulo: 'Presença', texto: 'Metade das congregações ainda não tem clube.', cor: '#2E7D4B' },
 ];
 
@@ -85,7 +85,7 @@ export const LOGICA = [
   { nome: 'Estabilizar', texto: 'Parar de perder clubes e identificar os que estão em risco.', cor: '#C83232' },
   { nome: 'Fortalecer', texto: 'Melhorar a organização, a liderança e o acompanhamento.', cor: '#8A6510' },
   { nome: 'Expandir', texto: 'Implantar clubes onde houver condições.', cor: '#2E7D4B' },
-  { nome: 'Consolidar', texto: 'Criar uma cultura de acompanhamento e melhoria contínua.', cor: '#1E3A78' },
+  { nome: 'Consolidar', texto: 'Criar uma cultura de acompanhamento e melhoria contínua.', cor: '#1F5FA6' },
 ];
 
 export interface Prioridade {
@@ -142,7 +142,7 @@ export const PRIORIDADES: Prioridade[] = [
     frase: 'Quem não preenche o Ranking é quem mais precisa de uma visita.',
   },
   {
-    id: 'p3', num: 3, cor: '#1E3A78', categoria: 'lideranca',
+    id: 'p3', num: 3, cor: '#1F5FA6', categoria: 'lideranca',
     titulo: 'Formar lideranças', projeto: 'Sustentabilidade',
     resumo: 'Preparar quem vai sustentar os clubes.',
     porque: 'Clube fecha, geralmente, por falta de líder, não de juvenil. Entre os 2.227 integrantes com 16 anos ou mais há um grande potencial de futuros conselheiros, instrutores e diretores.',
@@ -187,7 +187,7 @@ export const TRIMESTRES = [
   { nome: '1º trimestre', meses: 'Jan · Fev · Mar', fase: 'Recuperar e organizar', cor: '#C83232', itens: ['Classificar os 170 clubes', 'Mapear as 181 congregações', 'Todos os clubes no Ranking', 'Levantamento das lideranças'] },
   { nome: '2º trimestre', meses: 'Abr · Mai · Jun', fase: 'Fortalecer e desenvolver', cor: '#8A6510', itens: ['Visitas aos clubes em risco', 'Planos de recuperação', 'Capacitação de diretorias', 'Preparar congregações A'] },
   { nome: '3º trimestre', meses: 'Jul · Ago · Set', fase: 'Expandir e consolidar', cor: '#2E7D4B', itens: ['Implantar novos clubes', 'Reativar clubes viáveis', 'Corrigir pendências do Ranking', 'Avaliar por distrito/região'] },
-  { nome: '4º trimestre', meses: 'Out · Nov · Dez', fase: 'Avaliar e projetar', cor: '#1E3A78', itens: ['Consolidar resultados', 'Reconhecer quem avançou', 'Novo diagnóstico do campo', 'Planejamento de 2028'] },
+  { nome: '4º trimestre', meses: 'Out · Nov · Dez', fase: 'Avaliar e projetar', cor: '#1F5FA6', itens: ['Consolidar resultados', 'Reconhecer quem avançou', 'Novo diagnóstico do campo', 'Planejamento de 2028'] },
 ];
 
 export const INDICADORES = [

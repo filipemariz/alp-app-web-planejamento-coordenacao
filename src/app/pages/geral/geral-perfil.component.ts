@@ -19,18 +19,18 @@ import { IcoComponent } from '../../ui/ico.component';
   selector: 'app-geral-perfil',
   standalone: true,
   imports: [RouterLink, AgendaComponent, AnexosComponent, VazioComponent, FotoComponent, IcoComponent],
-  styles: [`.avatar { display: grid; place-items: center; width: 72px; height: 72px; margin-bottom: 10px; border: 3px solid #fff; border-radius: 50%; background: var(--azul-escuro); color: #fff; font: 800 1.8rem/1 var(--fonte-titulo); }`],
+  styles: [`.cab-pg > .avatar { flex: none; min-width: 0; display: grid; place-items: center; width: 72px; height: 72px; border: 3px solid #fff; border-radius: 50%; background: var(--azul-escuro); color: #fff; font: 800 1.8rem/1 var(--fonte-titulo); }`],
   template: `
   <div class="container pagina">
-    <a routerLink="/administrador" class="btn peq sec nao-imprimir">← Todos os distritos/regiões</a>
 
     @if (perfil(); as pf) {
-      <div class="hero" style="border-radius:var(--raio);padding:22px;margin:14px 0">
+      <div class="cab-pg">
         <div class="avatar" aria-hidden="true"><app-foto [uid]="pf.uid" [nome]="pf.nome" /></div>
-        <div class="kicker" style="color:var(--amarelo)">{{ cargo(pf) }}</div>
+        <div><div class="kicker">{{ cargo(pf) }}</div>
         <h1 style="margin:2px 0">{{ plano()?.distrito || pf.distrito }}</h1>
-        <p style="margin:0"><app-ico nome="user" />{{ pf.nome }} · &#64;{{ pf.username }}</p>
+        <p style="margin:0"><app-ico nome="user" />{{ pf.nome }} · &#64;{{ pf.username }}</p></div>
       </div>
+    <a routerLink="/administrador" class="btn peq sec nao-imprimir" style="margin-bottom:16px">← Todos os distritos/regiões</a>
 
       <div class="acoes-linha nao-imprimir" style="margin-bottom:12px">
         <button class="btn" [class.sec]="aba() !== 'agenda'" (click)="aba.set('agenda')"><app-ico nome="calendar-days" />Agenda ({{ eventos().length }})</button>
@@ -99,7 +99,7 @@ import { IcoComponent } from '../../ui/ico.component';
         }
       }
     } @else if (!carregando()) {
-      <p class="suave" style="margin-top:16px">Coordenador não encontrado.</p>
+      <a routerLink="/administrador" class="btn peq sec">← Todos os distritos/regiões</a><p class="suave" style="margin-top:16px">Coordenador não encontrado.</p>
     }
   </div>`,
 })
@@ -122,7 +122,7 @@ export class GeralPerfilComponent implements OnInit {
   readonly quadros = [
     { k: 'forcas' as const, t: 'Forças', cor: '#2E7D4B' },
     { k: 'fraquezas' as const, t: 'Fraquezas', cor: '#C83232' },
-    { k: 'oportunidades' as const, t: 'Oportunidades', cor: '#1E3A78' },
+    { k: 'oportunidades' as const, t: 'Oportunidades', cor: '#1F5FA6' },
     { k: 'ameacas' as const, t: 'Ameaças', cor: '#8A6510' },
   ];
 

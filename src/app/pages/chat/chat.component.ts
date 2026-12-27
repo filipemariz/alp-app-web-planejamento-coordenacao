@@ -26,26 +26,26 @@ const HORA = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digi
   imports: [FormsModule, FotoComponent, IcoComponent, AnexarComponent, ArquivosComponent],
   styles: [`
     .tela { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); height: calc(100dvh - 56px - 62px - env(safe-area-inset-bottom)); background: #fff; }
-    .lista { min-height: 0; padding: 14px 8px 20px; overflow-y: auto; background: var(--azul-noite); color: #DCE6F7; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .3) transparent; }
+    .lista { min-height: 0; padding: 14px 8px 20px; overflow-y: auto; background: var(--azul-escuro); color: #E3EEFA; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .3) transparent; }
     .lista h1 { margin: 0 8px 12px; font-size: 1.25rem; color: #fff; }
     .busca { position: relative; margin: 0 4px 14px; }
-    .busca app-ico { position: absolute; left: 12px; top: 13px; margin: 0; color: #DCE6F7; }
-    .busca input { min-height: 42px; padding-left: 38px; border-color: rgba(255, 255, 255, .3); background: rgba(255, 255, 255, .08); color: #fff; } .busca input::placeholder { color: #C3D0E8; }
-    .lista h2 { margin: 14px 8px 4px; font: 700 var(--t-12)/1.4 var(--fonte-corpo); letter-spacing: .02em; color: #B5C4E0; }
+    .busca app-ico { position: absolute; left: 12px; top: 13px; margin: 0; color: #E3EEFA; }
+    .busca input { min-height: 42px; padding-left: 38px; border-color: rgba(255, 255, 255, .3); background: rgba(255, 255, 255, .08); color: #fff; } .busca input::placeholder { color: #D5E3F5; }
+    .lista h2 { margin: 14px 8px 4px; font: 700 var(--t-12)/1.4 var(--fonte-corpo); color: #D5E3F5; }
     .ir { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 5px 10px; border: 0; border-radius: 6px; background: none; font: 400 .94rem/1.3 var(--fonte-corpo); color: inherit; text-align: left; cursor: pointer; }
     .ir:hover { background: rgba(255, 255, 255, .09); }
     .ir .rot { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .ir .cerq { flex: none; width: 24px; font-size: 1.1rem; text-align: center; opacity: .8; }
     .ir.nova { color: #fff; font-weight: 800; }
     .ir.atual { background: var(--azul-medio); color: #fff; }
-    .avatar { flex: none; display: grid; place-items: center; width: 38px; height: 38px; overflow: hidden; border-radius: 8px; background: var(--azul-base); color: #fff; font: 800 1rem/1 var(--fonte-titulo); }
+    .avatar { flex: none; display: grid; place-items: center; width: 38px; height: 38px; overflow: hidden; border-radius: var(--raio-card); background: var(--azul-base); color: #fff; font: 800 1rem/1 var(--fonte-titulo); }
     .ir .avatar { width: 24px; height: 24px; border-radius: 5px; background: var(--azul-medio); font-size: .75rem; }
 
     .conversa { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
     .alto { display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 8px 18px 8px 10px; border-bottom: 1px solid var(--linha); }
     .alto h2 { min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.1rem; }
     .alto small { display: block; overflow: hidden; text-overflow: ellipsis; font: 400 var(--t-12)/1.3 var(--fonte-corpo); color: var(--suave); }
-    .icone { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--suave); cursor: pointer; } .icone:hover { background: var(--fundo); color: var(--azul-escuro); } .icone app-ico { margin: 0; width: 20px; height: 20px; }
+    .icone { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--raio-card); background: none; color: var(--suave); cursor: pointer; } .icone:hover { background: var(--fundo); color: var(--azul-escuro); } .icone app-ico { margin: 0; width: 20px; height: 20px; }
     .falas { flex: 1; min-height: 0; padding: 12px 0; overflow-y: auto; overscroll-behavior: contain; outline-offset: -3px; }
     .comeco { padding: 20px 20px 8px; } .comeco h3 { margin: 0 0 4px; }
     .dia { display: flex; align-items: center; gap: 12px; margin: 14px 20px; font: 700 var(--t-12)/1 var(--fonte-corpo); color: var(--suave); } .dia::before, .dia::after { content: ''; flex: 1; border-top: 1px solid var(--linha); }
@@ -55,7 +55,7 @@ const HORA = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digi
     .fala .lado { font-size: .68rem; line-height: 1.4rem; color: var(--suave); text-align: right; opacity: 0; } .fala:hover .lado { opacity: 1; }
     .fala.enviando { opacity: .6; }
     .fala .corpo { grid-column: 2; min-width: 0; }
-    .compor { margin: 0 14px 14px; padding: 4px 6px 4px 12px; border: 1px solid #8794A8; border-radius: 10px; }
+    .compor { margin: 0 14px 14px; padding: 4px 6px 4px 12px; border: 1px solid #8794A8; border-radius: var(--raio-card); }
     .compor:focus-within { border-color: var(--azul-base); box-shadow: 0 0 0 1px var(--azul-base); }
     .compor textarea { display: block; min-height: 40px; max-height: 40dvh; padding: 9px 0; border: 0; background: none; resize: none; field-sizing: content; } .compor textarea:focus { box-shadow: none; outline: none; }
     .pe { display: flex; align-items: center; gap: 4px; margin-left: -8px; } .pe .dica { flex: 1; min-width: 0; font-size: var(--t-12); color: var(--suave); }

@@ -14,8 +14,8 @@ import { VazioComponent } from '../../ui/vazio.component';
   imports: [FormsModule, RouterLink, PostagemComponent, VazioComponent],
   template: `
   <div class="container pagina" style="max-width:720px">
-    <a routerLink="/excelente" class="btn peq sec">← Cartão Excelente</a>
-    <div class="cab-pg" style="margin-top:14px"><img src="ilustra/sombrinha.svg" alt="" width="200" height="160"><div><div class="kicker">Coordenador Excelente</div><h1>Postagens</h1></div></div>
+    <div class="cab-pg"><img src="ilustra/sombrinha.svg" alt="" width="200" height="160"><div><div class="kicker">Coordenador Excelente</div><h1>Postagens</h1></div></div>
+    <a routerLink="/excelente" class="btn peq sec" style="margin-bottom:16px">← Cartão Excelente</a>
     <div class="guias">@for (f of filtros; track f.id) { <button [class.atual]="filtro() === f.id" (click)="filtro.set(f.id); carregar()">{{ f.nome }}</button> }</div>
     <label class="campo"><span>Requisito</span><select [(ngModel)]="reqId" (ngModelChange)="carregar()"><option [ngValue]="null">Todos</option>@for (r of reqs; track r.id) { <option [ngValue]="r.id">{{ r.bonus ? 'Bônus' : 'Requisito' }} {{ r.code }} · {{ r.name }}</option> }</select></label>
     @if (erro()) { <div class="erro" role="alert">{{ erro() }}</div> }

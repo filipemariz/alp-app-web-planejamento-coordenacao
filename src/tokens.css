@@ -1,11 +1,11 @@
 /* Tokens do design system. Mudou aqui? Mude também em design-system/tokens.json. */
 :root {
   /* Cores */
-  --azul-base: #1E3A78;
-  --azul-escuro: #142652;
-  --azul-noite: #0E1A38;
-  --azul-medio: #2E5AA8;
-  --azul-claro: #DCE6F7;
+  --azul-base: #1F5FA6;
+  --azul-escuro: #1B4F8A;
+  --azul-noite: #123A68;
+  --azul-medio: #2E77C4;
+  --azul-claro: #E3EEFA;
   --verde-patch: #1F5E3B;
   --verde-base: #2E7D4B;
   --verde-folha: #3E8E5A;
@@ -32,6 +32,12 @@
   --neutro-branco: #FFFFFF;
   --neutro-areia: #F3E8C8;
 
+  /* Níveis do mapa do campo: arco-íris da logo */
+  --nivel-geral: #F2C929;
+  --nivel-regiao: #D93A33;
+  --nivel-distrito: #F9D43A;
+  --nivel-clube: #5FC46E;
+
   /* Fonte */
   --fonte-titulo: 'Plus Jakarta Sans', system-ui, sans-serif;
   --fonte-corpo: Inter, system-ui, sans-serif;
@@ -54,14 +60,14 @@
   --e-7: 48px;
 
   /* Raio */
-  --raio-campo: 8px;
-  --raio-card: 8px;
+  --raio-campo: 4px;
+  --raio-card: 4px;
   --raio-pilula: 9999px;
   --raio-arco: 50% 50% 12px 12px / 64% 64% 12px 12px;
 
   /* Sombra */
-  --sombra-1: 0 1px 2px rgba(22, 32, 42, .06), 0 2px 8px rgba(22, 32, 42, .05);
-  --sombra-2: 0 12px 32px rgba(14, 26, 56, .22);
+  --sombra-1: 0 1px 2px rgba(22, 32, 42, .05);
+  --sombra-2: 0 12px 32px rgba(18, 58, 104, .22);
   --sombra-ouro: 0 0 0 1px rgba(201, 151, 22, .35), 0 4px 16px rgba(229, 184, 46, .28);
 
   /* Layout */

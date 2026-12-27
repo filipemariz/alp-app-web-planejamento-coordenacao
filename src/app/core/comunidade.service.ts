@@ -4,7 +4,9 @@ import { dayKey } from '../regras/datas';
 import { AuthService } from './auth.service';
 import { CampoService } from './campo.service';
 import { ContatosService } from './contatos.service';
-import { Aviso } from './erros';
+import { entrada, formulario, lerDoc, lerLista } from './esquemas/base';
+import { postagem, postagemEntrada } from './esquemas/dados';
+import { visitaForm } from './esquemas/formularios';
 import { MAX_FOTOS, Postagem, Visita } from './excelente.service';
 import { db, exigirConexao } from './firebase';
 import { Clube, Evento } from './models';
@@ -24,18 +26,19 @@ export class ComunidadeService {
   /** Da mais nova para a mais antiga. "antesDe" (criadoEm) busca a página seguinte. */
   async feed(antesDe?: string): Promise<Postagem[]> {
     const r = await getDocs(query(collection(db, 'postagens'), orderBy('criadoEm', 'desc'), ...(antesDe ? [startAfter(antesDe)] : []), limit(PAGINA_FEED)));
-    return r.docs.map((d) => ({ ...(d.data() as Omit<Postagem, 'id'>), id: d.id }));
+    return lerLista(r, postagem);
   }
 
   async abrir(id: string): Promise<Postagem | null> {
     const d = await getDoc(doc(db, 'postagens', id));
-    return d.exists() ? { ...(d.data() as Omit<Postagem, 'id'>), id } : null;
+    const p = lerDoc(d, postagem);
+    return p && { ...p, id };
   }
 
   /** Visitas agendadas de hoje em diante, da mais próxima para a mais distante. */
   async proximas(): Promise<Postagem[]> {
     const r = await getDocs(query(collection(db, 'postagens'), where('visita.data', '>=', dayKey(new Date())), orderBy('visita.data'), limit(20)));
-    return r.docs.map((d) => ({ ...(d.data() as Omit<Postagem, 'id'>), id: d.id })).filter((p) => p.visita?.momento === 'agenda');
+    return lerLista(r, postagem).filter((p) => p.visita?.momento === 'agenda');
   }
 
   /** Clubes sugeridos no formulário: os da minha região ou do meu distrito. */
@@ -54,12 +57,12 @@ export class ComunidadeService {
     const eu = this.auth.eu()!;
     conferirVisita(v);
     exigirConexao();
-    await addDoc(collection(db, 'postagens'), {
+    await addDoc(collection(db, 'postagens'), entrada(postagemEntrada, {
       reqId: 0, uid: eu.uid, nome: eu.nome, regiao: eu.regiao, lugar: this.auth.perfil()!.distrito,
       visita: { momento: v.momento, clube: v.clube.trim(), data: v.data, hora: v.hora, local: v.local.trim() },
       legenda: legenda.trim(), fotos: fotos.slice(0, MAX_FOTOS), valores: {}, status: 'publicada', pontos: 0,
       curtidas: [], comentarios: 0, nota: null, validadoPor: null, validadoEm: null, criadoEm: new Date().toISOString(),
-    } satisfies Omit<Postagem, 'id'>);
+    } satisfies Omit<Postagem, 'id'>));
     this.campo.esquecer();
   }
 
@@ -76,9 +79,4 @@ export class ComunidadeService {
   }
 }
 
-export function conferirVisita(v: Visita, hoje = dayKey(new Date())): void {
-  if (v.clube.trim().length < 2) throw new Aviso('Informe o clube.');
-  if (!/^20\d{2}-\d{2}-\d{2}$/.test(v.data)) throw new Aviso('Escolha a data da visita.');
-  if (v.momento === 'agenda' && v.data < hoje) throw new Aviso('Essa data já passou. Marque “Já visitei” ou escolha outra data.');
-  if (v.momento === 'relato' && v.data > hoje) throw new Aviso('Essa data ainda não chegou. Marque “Vou visitar” ou escolha outra data.');
-}
+export const conferirVisita = (v: Visita, hoje = dayKey(new Date())): void => formulario(visitaForm(hoje), v);

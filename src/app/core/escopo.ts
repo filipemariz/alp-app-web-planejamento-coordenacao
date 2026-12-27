@@ -6,7 +6,7 @@ export const CARGOS: Cargo[] = ['geral', 'regional', 'distrital', 'diretor'];
 export const ROTULO_CARGO: Record<Cargo, string> = { geral: 'Coordenação geral', regional: 'Regional', distrital: 'Distrital', diretor: 'Diretor(a) de clube' };
 export const NIVEL_DE: Record<Cargo, Nivel> = { geral: 'campo', regional: 'regiao', distrital: 'distrito', diretor: 'clube' };
 export const ROTULO_NIVEL: Record<Nivel, string> = { campo: 'Campo', regiao: 'Região', distrito: 'Distrito', clube: 'Clube' };
-export const COR_NIVEL: Record<Nivel, string> = { campo: '#1E3A78', regiao: '#1F7A93', distrito: '#2E7D4B', clube: '#9A4F2C' };
+export const COR_NIVEL: Record<Nivel, string> = { campo: '#1F5FA6', regiao: '#1F7A93', distrito: '#2E7D4B', clube: '#9A4F2C' };
 
 export interface Eu {
   uid: string;

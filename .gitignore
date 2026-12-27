@@ -6,3 +6,5 @@ dist/
 *chave*.json
 *serviceAccount*.json
 *firebase-adminsdk*.json
+# Listas de pessoas: ficam só neste computador
+*.local.txt

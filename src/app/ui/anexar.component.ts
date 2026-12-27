@@ -12,7 +12,7 @@ import { IcoComponent } from './ico.component';
   styles: [`
     :host { display: block; }
     ul { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 6px 0; }
-    li { display: inline-flex; align-items: center; max-width: 100%; border-radius: 8px; background: var(--azul-claro); color: var(--azul-escuro); font-size: var(--t-14); padding-left: 10px; }
+    li { display: inline-flex; align-items: center; max-width: 100%; border-radius: var(--raio-card); background: var(--azul-claro); color: var(--azul-escuro); font-size: var(--t-14); padding-left: 10px; }
     li span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     button { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; } button:hover { background: #C6D6F1; } button app-ico { margin: 0; }`],
   template: `

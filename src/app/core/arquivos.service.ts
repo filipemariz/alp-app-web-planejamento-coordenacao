@@ -3,6 +3,8 @@ import { Bytes, collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, wher
 import { DOCUMENTOS, ErroAnexo, IMAGENS, LIMITE_ARQUIVO, TAMANHO_PARTE, reduzirFoto, tamanhoLegivel } from './anexos.service';
 import { AuthService } from './auth.service';
 import { db, exigirConexao } from './firebase';
+import { entrada, lerDoc, lerLista } from './esquemas/base';
+import { fichaArquivo, fichaArquivoEntrada, parte, parteArquivoEntrada } from './esquemas/dados';
 import { Arquivo } from './models';
 
 /** Imagens, PDF, Word e Excel. Vídeo e áudio ficam de fora: o plano gratuito tem 1 GiB para o site inteiro. */
@@ -17,10 +19,6 @@ export interface Acesso { para: string[]; canal: string | null }
 
 const extensao = (nome: string) => (nome.includes('.') ? nome.split('.').pop()!.toLowerCase() : '');
 export const ehImagem = (a: { nome: string }) => IMAGENS.includes(extensao(a.nome));
-
-/** As regras não conferem cada ficha dentro da mensagem: a malformada é ignorada, para não quebrar a tela. */
-export const fichasCertas = (l: unknown): Arquivo[] => (Array.isArray(l) ? l : []).filter((a) =>
-  typeof a?.id === 'string' && !!a.id && !a.id.includes('/') && typeof a.nome === 'string' && Number.isInteger(a.partes) && a.partes >= 1 && a.partes <= 8);
 
 /** Confere antes de juntar à mensagem. As fotos são reduzidas no envio, então podem passar do limite aqui. */
 export function conferirArquivos(novos: File[], jaTem: number): void {
@@ -93,7 +91,7 @@ export class ArquivosService {
 
   private async usado(): Promise<number> {
     const r = await getDocs(query(collection(db, 'arquivos'), where('uid', '==', this.auth.eu()!.uid)));
-    return r.docs.reduce((s, d) => s + (d.data()['tamanho'] as number), 0);
+    return lerLista(r, fichaArquivo).reduce((s, d) => s + d.tamanho, 0);
   }
 
   private async preparar(i: File | Arquivo): Promise<{ blob: Blob; nome: string; tipo: string }> {
@@ -120,10 +118,10 @@ export class ArquivosService {
     const a: Arquivo = { id: doc(collection(db, 'arquivos')).id, nome, tipo, tamanho: blob.size, partes: Math.ceil(dados.length / TAMANHO_PARTE) };
     try {
       for (let n = 0; n < a.partes; n++) {
-        await setDoc(this.parte(a.id, n), { uid, ...acesso, dados: Bytes.fromUint8Array(dados.slice(n * TAMANHO_PARTE, (n + 1) * TAMANHO_PARTE)) });
+        await setDoc(this.parte(a.id, n), entrada(parteArquivoEntrada, { uid, ...acesso, dados: Bytes.fromUint8Array(dados.slice(n * TAMANHO_PARTE, (n + 1) * TAMANHO_PARTE)) }));
       }
       const { id, ...ficha } = a;
-      await setDoc(doc(db, 'arquivos', id), { ...ficha, uid, ...acesso, criadoEm: new Date().toISOString() });
+      await setDoc(doc(db, 'arquivos', id), entrada(fichaArquivoEntrada, { ...ficha, uid, ...acesso, criadoEm: new Date().toISOString() }));
       return a;
     } catch (e) {
       await this.apagarPartes(a.id, a.partes).catch(() => undefined);
@@ -138,7 +136,7 @@ export class ArquivosService {
       throw new ErroAnexo(`“${a.nome}” foi apagado por quem enviou.`);
     }
     // O tipo vem da extensão, nunca do que está gravado: um arquivo não abre como página do site.
-    return new Blob(ds.map((d) => (d.data()!['dados'] as Bytes).toUint8Array()), { type: tipoDe(a.nome) });
+    return new Blob(ds.map((d) => lerDoc(d, parte)!.dados.toUint8Array()), { type: tipoDe(a.nome) });
   }
   private sumiu(id: string) { this.apagados.update((s) => new Set([...s, id])); }
   private parte(id: string, n: number) { return doc(db, 'arquivos', id, 'partes', String(n)); }

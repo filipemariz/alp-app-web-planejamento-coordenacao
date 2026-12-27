@@ -19,9 +19,10 @@ import { TrocarSenhaComponent } from '../senha/trocar-senha.component';
     .acoes-linha { justify-content: center; margin: 18px 0 12px; }`],
   template: `
   <div class="container pagina">
+    <div class="cab-pg"><h1>Meu perfil</h1></div>
     <div class="card">
       <div class="avatar" aria-hidden="true"><app-foto [uid]="eu.uid" [nome]="eu.nome" /></div>
-      <h1 style="margin-bottom:4px">{{ eu.nome }}</h1>
+      <h2 style="margin-bottom:4px">{{ eu.nome }}</h2>
       <p class="suave" style="margin:0">{{ cargo }} · {{ perfil.distrito }}<br>&#64;{{ perfil.username }}</p>
       <input #campo type="file" hidden accept="image/*" (change)="escolher(campo)">
       <div class="acoes-linha">

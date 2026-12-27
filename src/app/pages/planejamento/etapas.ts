@@ -1,6 +1,6 @@
 export const ETAPAS = [
-  { id: 'identificacao', nome: 'Identificação', ico: 'id-card', cor: '#142652' },
-  { id: 'missao', nome: 'Missão e visão', ico: 'compass', cor: '#1E3A78' },
+  { id: 'identificacao', nome: 'Identificação', ico: 'id-card', cor: '#1B4F8A' },
+  { id: 'missao', nome: 'Missão e visão', ico: 'compass', cor: '#1F5FA6' },
   { id: 'swot', nome: 'Matriz SWOT', ico: 'search', cor: '#2E7D4B' },
   { id: 'prioridades', nome: 'Prioridades', ico: 'target', cor: '#C83232' },
   { id: 'metas', nome: 'Metas e indicadores', ico: 'chart-column', cor: '#1F7A93' },

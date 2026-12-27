@@ -100,11 +100,11 @@ export interface Evento {
 export const CATEGORIAS: { id: Categoria; nome: string; cor: string }[] = [
   { id: 'recuperacao', nome: 'Estancar fechamentos', cor: '#C83232' },
   { id: 'ranking', nome: 'Clube Excelente', cor: '#8A6510' },
-  { id: 'lideranca', nome: 'Lideranças', cor: '#142652' },
+  { id: 'lideranca', nome: 'Lideranças', cor: '#1B4F8A' },
   { id: 'expansao', nome: 'Expansão', cor: '#2E7D4B' },
   { id: 'reuniao', nome: 'Reunião / visita', cor: '#9A4F2C' },
   { id: 'evento', nome: 'Evento', cor: '#1F7A93' },
-  { id: 'treinamento', nome: 'Treinamento', cor: '#2E5AA8' },
+  { id: 'treinamento', nome: 'Treinamento', cor: '#2E77C4' },
   { id: 'acampamento', nome: 'Acampamento', cor: '#5F6B1E' },
   { id: 'outro', nome: 'Outro', cor: '#4A5B68' },
 ];

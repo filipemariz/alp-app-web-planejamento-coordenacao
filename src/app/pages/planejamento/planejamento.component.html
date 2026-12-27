@@ -19,7 +19,7 @@
     @switch (etapas[etapa()].id) {
 
       @case ('identificacao') {
-        <div class="card topo" style="--c:#142652">
+        <div class="card topo" style="--c:#1B4F8A">
           <h3><app-ico nome="id-card" />Identificação</h3>
           <div class="grid g2">
             <label class="campo"><span>Distrito / região</span><input [(ngModel)]="p.distrito" [readonly]="distritoFixo"></label>
@@ -31,7 +31,7 @@
 
       @case ('missao') {
         <div class="grid g2">
-          <div class="card topo" style="--c:#1E3A78"><h3><app-ico nome="compass" />Missão (proposta)</h3><p>{{ missao }}</p></div>
+          <div class="card topo" style="--c:#1F5FA6"><h3><app-ico nome="compass" />Missão (proposta)</h3><p>{{ missao }}</p></div>
           <div class="card topo" style="--c:#2E7D4B"><h3><app-ico nome="flag" />Visão (proposta)</h3><p>{{ visao }}</p></div>
         </div>
         <div class="card" style="margin-top:16px">

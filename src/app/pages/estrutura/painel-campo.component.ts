@@ -26,7 +26,7 @@ import { IcoComponent } from '../../ui/ico.component';
     .avatar { flex: none; display: grid; place-items: center; width: 60px; height: 60px; border: 3px solid #fff; border-radius: 50%; background: var(--azul-base); color: #fff; font: 800 1.4rem/1 var(--fonte-titulo); box-shadow: 0 0 0 4px var(--anel); }
     .visitas b.n { font: 800 2rem/1 var(--fonte-titulo); }
     .nums { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 18px; }
-    .nums div { padding: 10px 12px; border: 1px solid var(--linha); border-radius: 8px; font-size: .8rem; line-height: 1.3; color: var(--suave); }
+    .nums div { padding: 10px 12px; border: 1px solid var(--linha); border-radius: var(--raio-card); font-size: .8rem; line-height: 1.3; color: var(--suave); }
     .nums b { display: block; font: 800 1.2rem/1.2 var(--fonte-titulo); color: var(--texto); font-variant-numeric: tabular-nums; }
     h4 { margin: 18px 0 4px; font-size: 1rem; }
     .lin { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 8px 4px; border: 0; border-bottom: 1px solid var(--linha); background: none; font: inherit; font-size: var(--t-14); line-height: 1.35; color: var(--texto); text-align: left; }
@@ -77,7 +77,7 @@ import { IcoComponent } from '../../ui/ico.component';
         <div class="lin"><span><b>{{ c.nome }}</b><span class="suave">{{ !visitas() ? 'Visitas não carregadas' : c.ultima ? 'Última visita: ' + dia(c.ultima) : 'Nenhuma visita em ' + ano }}</span></span>
           <span class="tag" [style.--c]="faixas[c.faixa].cor">{{ visitas() ? c.n + (c.n === 1 ? ' visita' : ' visitas') : '—' }}</span></div>
       } @empty { <p class="pequeno suave">Nenhum clube cadastrado neste distrito.</p> }
-      @if (geral) { <a class="btn peq sec" style="margin-top:10px" routerLink="/estrutura" [queryParams]="{ distrito: id() }">+ Cadastrar clube</a> }
+      @if (cadastra) { <a class="btn peq sec" style="margin-top:10px" routerLink="/estrutura" [queryParams]="{ distrito: id() }">+ Cadastrar clube</a> }
     }
 
     <h4>Objetivos</h4>
@@ -107,7 +107,7 @@ export class PainelCampoComponent {
   readonly abrir = output<string>();
 
   private servico = inject(ObjetivosService);
-  readonly geral = inject(AuthService).isGeral();
+  readonly cadastra = inject(AuthService).pode('clubes');
   readonly ano = environment.ano;
   readonly porClube = VISITAS_POR_CLUBE;
   readonly faixas = FAIXAS;

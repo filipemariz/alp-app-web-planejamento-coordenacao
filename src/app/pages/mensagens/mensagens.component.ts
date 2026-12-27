@@ -10,7 +10,7 @@ import { MensagensService, PAGINA } from '../../core/mensagens.service';
 import { Contato, Mensagem, Rascunho, TipoMensagem } from '../../core/models';
 import { Conversa, Marca, Pasta, agrupar, combina, destinatarios, idConversa, marcada, naEntrada, naoLida, quandoCurto, recebida, semPrefixo } from '../../regras/conversas';
 import { dataHora } from '../../regras/situacao';
-import { fichasCertas } from '../../core/arquivos.service';
+import { fichasCertas } from '../../core/esquemas/dados';
 import { ArquivosComponent } from '../../ui/arquivos.component';
 import { FotoComponent } from '../../ui/foto.component';
 import { IcoComponent } from '../../ui/ico.component';
@@ -18,7 +18,7 @@ import { VazioComponent } from '../../ui/vazio.component';
 import { EscreverComponent } from './escrever.component';
 
 const TIPO: Record<TipoMensagem, { nome: string; cor: string }> = {
-  mensagem: { nome: 'E-mail', cor: '#4A5B68' }, convite: { nome: 'Convite', cor: '#1E3A78' }, aprovacao: { nome: 'Aprovação', cor: '#8A6510' },
+  mensagem: { nome: 'E-mail', cor: '#4A5B68' }, convite: { nome: 'Convite', cor: '#1F5FA6' }, aprovacao: { nome: 'Aprovação', cor: '#8A6510' },
   decisao: { nome: 'Decisão', cor: '#2E7D4B' }, aviso: { nome: 'Aviso', cor: '#C83232' },
 };
 const PASTAS: { id: Pasta; nome: string; ico: string; folha: string; vazio: string }[] = [
@@ -34,7 +34,7 @@ const FILTROS: { id: Filtro; nome: string }[] = [
   { id: 'todas', nome: 'Todos' }, { id: 'naoLidas', nome: 'Não lidos' }, { id: 'mensagem', nome: 'E-mails' }, { id: 'convite', nome: 'Convites' },
   { id: 'aprovacao', nome: 'Aprovações' }, { id: 'decisao', nome: 'Decisões' }, { id: 'aviso', nome: 'Avisos' },
 ];
-const CORES = ['#1E3A78', '#1F7A93', '#2E7D4B', '#9A4F2C', '#8A6510', '#5F6B1E'];
+const CORES = ['#1F5FA6', '#1F7A93', '#2E7D4B', '#9A4F2C', '#8A6510', '#5F6B1E'];
 
 /** E-mail interno do site (na tela, "E-mail"; no código e no banco, mensagens). A pasta e a conversa ficam no endereço, para o botão voltar funcionar. */
 @Component({

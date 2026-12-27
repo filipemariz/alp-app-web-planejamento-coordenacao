@@ -16,15 +16,15 @@ import { IcoComponent } from '../../ui/ico.component';
   imports: [FormsModule, RouterLink, PostagemComponent, VazioComponent, IcoComponent],
   template: `
   <div class="container pagina">
-    <a routerLink="/excelente" class="btn peq sec">← Cartão Excelente</a>
     @if (r) {
-      <div class="acoes-linha" style="margin:16px 0;flex-wrap:nowrap"><span class="prio-num" [style.--c]="r.bonus ? '#8A6510' : '#1E3A78'">{{ r.code }}</span><div><h1 style="margin:0">{{ r.name }}</h1><span class="suave pequeno">{{ r.bonus ? 'Missão bônus' : 'Requisito' }} · {{ r.points }} pts</span></div></div>
+      <div class="cab-pg"><span class="prio-num selo" [style.--c]="r.bonus ? '#8A6510' : '#1B4F8A'">{{ r.code }}</span><div><h1 style="margin:0">{{ r.name }}</h1><span class="suave pequeno">{{ r.bonus ? 'Missão bônus' : 'Requisito' }} · {{ r.points }} pts</span></div></div>
+      <a routerLink="/excelente" class="btn peq sec" style="margin-bottom:16px">← Cartão Excelente</a>
       @if (erroLista()) { <div class="erro" role="alert">{{ erroLista() }}</div> }
       <div class="duas">
         <div>
           <div class="card" style="margin-bottom:16px"><p>{{ r.goal }}</p><span class="pequeno suave"><b>Como pontua:</b> {{ r.how }}</span></div>
           @if (meu(); as m) {
-            <div class="card tinta" style="--c:#1E3A78;margin-bottom:16px"><b>No seu cartão: {{ m.earned }} de {{ r.points }} pts @if (m.done) { <app-ico nome="circle-check" /> }</b>
+            <div class="card tinta" style="--c:#1F5FA6;margin-bottom:16px"><b>No seu cartão: {{ m.earned }} de {{ r.points }} pts @if (m.done) { <app-ico nome="circle-check" /> }</b>
               <div class="barra" style="margin:10px 0"><i [style.width.%]="(m.earned / r.points) * 100"></i></div>
               <span class="pequeno suave">{{ registro() || 'Nenhuma postagem com visto ainda.' }}@if (m.visto) { · Visto de {{ m.visto.by }} em {{ hora(m.visto.at) }} }</span></div>
           }
@@ -33,7 +33,7 @@ import { IcoComponent } from '../../ui/ico.component';
         </div>
         <div>
           @if (!cartao()) {
-            <div class="faixa" style="--c:#1E3A78;margin-top:0"><span class="ico"><app-ico nome="info" /></span><span>{{ carregando() ? 'Carregando…' : 'Só os regionais postam neste cartão. Você pode curtir e comentar.' }}</span></div>
+            <div class="faixa" style="--c:#1F5FA6;margin-top:0"><span class="ico"><app-ico nome="info" /></span><span>{{ carregando() ? 'Carregando…' : 'Só os regionais postam neste cartão. Você pode curtir e comentar.' }}</span></div>
           } @else if (publicado() !== null) {
             <div class="card tinta" style="--c:#2E7D4B" role="status"><h3>Postagem publicada! <app-ico nome="party-popper" /></h3><p>Quando a coordenação geral der o visto, {{ sinal(publicado()!) }} pts entram no seu cartão.</p><button class="btn sec" (click)="nova()">Nova postagem</button></div>
           } @else {
@@ -53,7 +53,7 @@ import { IcoComponent } from '../../ui/ico.component';
                 @for (id of fotos(); track id; let i = $index) { <button class="btn peq sec" [attr.aria-label]="'Remover foto ' + (i + 1)" (click)="tirar(id)">Foto {{ i + 1 }} ✕</button> }
               </div>
               <label class="campo"><span>Legenda</span><textarea rows="4" maxlength="2200" [(ngModel)]="legenda" placeholder="Conte como foi: quem participou, o que avançou e o que foi combinado."></textarea></label>
-              <div class="faixa" style="--c:#1E3A78;margin:0 0 12px"><span class="pequeno">Com o visto: <b>{{ sinal(ganho()) }} pts</b> · o requisito fica com {{ depois() }} de {{ r.points }}.</span></div>
+              <div class="faixa" style="--c:#1F5FA6;margin:0 0 12px"><span class="pequeno">Com o visto: <b>{{ sinal(ganho()) }} pts</b> · o requisito fica com {{ depois() }} de {{ r.points }}.</span></div>
               @if (erro()) { <div class="erro" role="alert">{{ erro() }}</div> }
               <button class="btn bloco" [disabled]="ocupado()" (click)="publicar()">{{ ocupado() ? 'Aguarde…' : 'Publicar' }}</button>
             </div>

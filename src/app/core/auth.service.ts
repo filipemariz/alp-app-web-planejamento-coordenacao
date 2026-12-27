@@ -12,15 +12,20 @@ import {
   updateProfile,
 } from 'firebase/auth';
 import { collection, doc, getDoc, getDocs, runTransaction, setDoc, updateDoc } from 'firebase/firestore';
+import { object } from 'yup';
 import { environment } from '../../environments/environment';
 import { auth, db } from './firebase';
 import { contatoDoPerfil, estaAtivo } from './contatos.service';
 import { Eu, escopoDaVaga, euDe } from './escopo';
+import { Aviso } from './erros';
+import { entrada, formulario, lerDoc } from './esquemas/base';
+import { contatoEntrada, perfil, perfilEntrada, permissoes, vagaEntrada } from './esquemas/dados';
+import { normalizarUsuario, senhaNova, usuario } from './esquemas/formularios';
 import { Perfil } from './models';
 import { Vaga } from '../data/regioes';
+import { Permissao, Permissoes } from '../regras/permissoes';
 
 export const REGRA_SENHA = 'Use pelo menos 8 caracteres, com letras. Não use seu nome de usuário nem senhas comuns.';
-const COMUNS = ['password', 'qwerty', 'senha123', 'senha2027', 'mudar123', 'abc12345', 'abcd1234', 'desbravador', 'campori', 'adventista'];
 
 export interface Cadastro {
   username: string;
@@ -36,6 +41,9 @@ export class AuthService {
   /** Quem sou eu na hierarquia */
   readonly eu = computed<Eu | null>(() => (this.perfil() ? euDe(this.perfil()!) : null));
   readonly isGeral = computed(() => this.perfil()?.papel === 'geral');
+  private permissoes = signal<Permissoes['itens']>({});
+  /** A coordenação geral pode tudo; os demais, o que foi liberado. Conferido de novo no firestore.rules. */
+  pode(p: Permissao): boolean { return this.isGeral() || !!this.permissoes()[p]; }
 
   private readonly ready: Promise<void>;
 
@@ -62,34 +70,6 @@ export class AuthService {
 
   aguardar(): Promise<void> {
     return this.ready;
-  }
-
-  /** Normaliza o nome de usuário: minúsculas, sem acentos e sem espaços */
-  static normalizar(username: string): string {
-    return username
-      .trim()
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/\s+/g, '.');
-  }
-
-  static validarUsuario(username: string): string | null {
-    const u = AuthService.normalizar(username);
-    if (!/^[a-z0-9_-]+(\.[a-z0-9_-]+)*$/.test(u) || u.length < 3 || u.length > 30) {
-      return 'No nome de usuário, use de 3 a 30 caracteres: letras, números, ponto, hífen ou sublinhado.';
-    }
-    return null;
-  }
-
-  static validarSenha(senha: string, username: string): string | null {
-    const s = senha.toLowerCase();
-    if (senha.length < 8) return 'A senha precisa ter pelo menos 8 caracteres.';
-    if (!/\p{L}/u.test(senha)) return 'A senha precisa ter pelo menos uma letra.';
-    if (new Set(s).size < 4 || s.startsWith('dbv-') || COMUNS.some((c) => s.startsWith(c) && s.length < c.length + 5)) return 'Essa senha é muito fácil de adivinhar. Escolha outra.';
-    const u = AuthService.normalizar(username);
-    if (u && s.includes(u)) return 'A senha não pode ter o seu nome de usuário.';
-    return null;
   }
 
   /** Ids das regiões e distritos que já têm coordenador. Funciona sem login. */
@@ -120,10 +100,11 @@ export class AuthService {
 
   /** O cadastro fica pendente: a pessoa só entra depois que a coordenação geral aprova. */
   async cadastrar(dados: Cadastro): Promise<void> {
+    formulario(object({ username: usuario, senha: senhaNova }), { username: dados.username, senha: dados.senha });
     try {
       const { user } = await createUserWithEmailAndPassword(auth, this.email(dados.username), dados.senha);
-      const perfil = {
-        username: AuthService.normalizar(dados.username),
+      const novo = {
+        username: normalizarUsuario(dados.username),
         nome: dados.nome.trim(),
         distrito: dados.vaga.nome,
         tipo: dados.vaga.tipo,
@@ -138,15 +119,15 @@ export class AuthService {
         const vagaRef = doc(db, 'vagas', dados.vaga.id);
         await runTransaction(db, async (t) => {
           if ((await t.get(vagaRef)).exists()) throw { code: 'app/vaga-ocupada' };
-          t.set(vagaRef, { uid: user.uid });
-          t.set(doc(db, 'users', user.uid), perfil);
+          t.set(vagaRef, entrada(vagaEntrada, { uid: user.uid }));
+          t.set(doc(db, 'users', user.uid), entrada(perfilEntrada, novo));
         });
       } catch (e) {
         // Sem o perfil a conta não serve: desfaz para o nome de usuário continuar livre.
         await deleteUser(user).catch(() => signOut(auth));
         throw e;
       }
-      await updateProfile(user, { displayName: perfil.nome }).catch(() => undefined);
+      await updateProfile(user, { displayName: novo.nome }).catch(() => undefined);
       await this.sair();
     } catch (e) {
       throw this.traduzir(e);
@@ -160,12 +141,13 @@ export class AuthService {
 
   private limpar(): void {
     this.perfil.set(null);
+    this.permissoes.set({});
     this.user.set(null);
   }
 
   /** O Firebase exige e-mail: o nome de usuário vira um e-mail interno. */
   email(username: string): string {
-    return `${AuthService.normalizar(username)}@${environment.emailDomain}`;
+    return `${normalizarUsuario(username)}@${environment.emailDomain}`;
   }
 
   /** Contas antigas usam o ano de nascimento até a troca obrigatória. Uma senha nova nunca tem 4 dígitos. */
@@ -175,10 +157,11 @@ export class AuthService {
 
   async trocarSenha(nova: string, atual = ''): Promise<void> {
     const u = auth.currentUser!;
+    formulario(object({ senha: senhaNova }), { username: this.perfil()?.username, senha: nova });
     try {
       if (atual) await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email!, this.segredo(atual)));
       await updatePassword(u, nova);
-      await updateDoc(doc(db, 'users', u.uid), { senhaPropria: true });
+      await updateDoc(doc(db, 'users', u.uid), entrada(perfilEntrada.pick(['senhaPropria']), { senhaPropria: true }));
       this.perfil.update((p) => p && { ...p, senhaPropria: true });
     } catch (e) {
       const code = (e as { code?: string }).code;
@@ -189,8 +172,16 @@ export class AuthService {
 
   private async carregarPerfil(u: User): Promise<void> {
     const d = await getDoc(doc(db, 'users', u.uid));
-    this.perfil.set(d.exists() ? { ...(d.data() as Omit<Perfil, 'uid'>), uid: u.uid } : null);
-    if (this.perfil() && estaAtivo(this.perfil()!)) await this.completarPerfil().catch((e) => console.error('Perfil não atualizado.', e));
+    const p = lerDoc(d, perfil);
+    this.perfil.set(p && { ...p, uid: u.uid });
+    this.permissoes.set({});
+    if (!this.perfil() || !estaAtivo(this.perfil()!)) return;
+    // Sem as permissões a pessoa entra do mesmo jeito, só com o acesso comum.
+    const [meu] = await Promise.all([
+      this.isGeral() ? null : getDoc(doc(db, 'permissoes', u.uid)).then((x) => lerDoc(x, permissoes)).catch((e) => { console.error('Permissões não carregadas.', e); return null; }),
+      this.completarPerfil().catch((e) => console.error('Perfil não atualizado.', e)),
+    ]);
+    this.permissoes.set(meu?.itens ?? {});
   }
 
   /** Perfis criados antes da hierarquia: grava região, distrito e o contato no primeiro login. */
@@ -198,14 +189,15 @@ export class AuthService {
     const p = this.perfil()!;
     if (p.papel === 'coordenador' && p.vaga && !p.regiao) {
       const lugar = escopoDaVaga(p.vaga);
-      await updateDoc(doc(db, 'users', p.uid), lugar);
+      await updateDoc(doc(db, 'users', p.uid), entrada(perfilEntrada.pick(['regiao', 'distritoId']), lugar));
       this.perfil.set({ ...p, ...lugar });
     }
     const ref = doc(db, 'contatos', p.uid);
-    if (!(await getDoc(ref)).exists()) await setDoc(ref, contatoDoPerfil(this.perfil()!));
+    if (!(await getDoc(ref)).exists()) await setDoc(ref, entrada(contatoEntrada, contatoDoPerfil(this.perfil()!)));
   }
 
   private traduzir(e: unknown): Error {
+    if (e instanceof Aviso) return e;
     const code = (e as { code?: string })?.code;
     console.error('Falha no acesso:', code ?? e);
     return new Error(this.mensagem(code));

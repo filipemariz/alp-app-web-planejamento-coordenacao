@@ -5,6 +5,9 @@ import { ArquivosService, ehImagem } from './arquivos.service';
 import { AuthService } from './auth.service';
 import { Eu } from './escopo';
 import { db, exigirConexao } from './firebase';
+import { entrada, formulario, lerDoc, lerLista } from './esquemas/base';
+import { canal, canalEntrada, comFichas, conversa as esquemaConversa, conversaEntrada, fala, falaEntrada, leituras } from './esquemas/dados';
+import { falaForm } from './esquemas/formularios';
 import { Arquivo } from './models';
 
 /** Conversa direta entre duas pessoas. O id junta os dois uids em ordem, então cada par só tem uma. */
@@ -21,6 +24,12 @@ export interface Chat {
 export interface Canal { id: string; nome: string; descricao: string }
 export interface Fala { id: string; de: string; texto: string; anexos?: Arquivo[]; criadoEm: Timestamp; enviando: boolean }
 export interface Destino { tipo: 'canal' | 'pessoa'; id: string }
+
+const ESTIMATIVA = { serverTimestamps: 'estimate' } as const;
+/** Dentro de onSnapshot, um erro solto pararia a escuta. */
+function tentar<T>(ler: () => T, falhou: (e: unknown) => void): T | null {
+  try { return ler(); } catch (e) { falhou(e); return null; }
+}
 
 export const MAX_FALA = 2000;
 export const idDoChat = (a: string, b: string) => [a, b].sort().join('_');
@@ -59,12 +68,12 @@ export class ChatService {
     this.parar = [
       onSnapshot(query(collection(db, 'chats'), where('pessoas', 'array-contains', eu.uid)), (r) => {
         this.erro.set(null);
-        this.chats.set(r.docs.map((d) => ({ ...(d.data({ serverTimestamps: 'estimate' }) as Omit<Chat, 'id'>), id: d.id }))
+        this.chats.set(lerLista(r, esquemaConversa, ESTIMATIVA)
           .sort((a, b) => b.ultimaEm.toMillis() - a.ultimaEm.toMillis()));
       }, falhou),
-      onSnapshot(doc(db, 'leituras', eu.uid), (d) => this.leituras.set((d.data({ serverTimestamps: 'estimate' }) ?? {}) as Record<string, Timestamp>), falhou),
+      onSnapshot(doc(db, 'leituras', eu.uid), (d) => this.leituras.set(tentar(() => lerDoc<Record<string, Timestamp>>(d, leituras, ESTIMATIVA), falhou) ?? {}), falhou),
       ...this.canais().map((c) => onSnapshot(doc(db, 'canais', c.id), (d) => {
-        const m = d.data({ serverTimestamps: 'estimate' }) as { ultimaDe: string; ultimaEm: Timestamp } | undefined;
+        const m = tentar(() => lerDoc(d, canal, ESTIMATIVA), falhou);
         if (m) this.movimento.update((x) => ({ ...x, [c.id]: m }));
       }, falhou)),
     ];
@@ -99,23 +108,26 @@ export class ChatService {
 
   /** Acompanha as últimas mensagens, da mais antiga para a mais nova. Devolve a função que para de ouvir. */
   ouvir(d: Destino, quantas: number, mudou: (l: Fala[]) => void, falhou: (e: unknown) => void): () => void {
-    return onSnapshot(query(collection(db, ...this.lugar(d), 'falas'), orderBy('criadoEm', 'desc'), limit(quantas)), (r) =>
-      mudou(r.docs.map((x) => ({ ...(x.data({ serverTimestamps: 'estimate' }) as Omit<Fala, 'id' | 'enviando'>), id: x.id, enviando: x.metadata.hasPendingWrites })).reverse()), falhou);
+    return onSnapshot(query(collection(db, ...this.lugar(d), 'falas'), orderBy('criadoEm', 'desc'), limit(quantas)), (r) => {
+      const aCaminho = new Set(r.docs.filter((x) => x.metadata.hasPendingWrites).map((x) => x.id));
+      mudou(lerLista(r, fala, { ...ESTIMATIVA, preparar: comFichas }).map((x) => ({ ...x, enviando: aCaminho.has(x.id) })).reverse());
+    }, falhou);
   }
 
   async enviar(d: Destino, texto: string, arquivos: File[] = []): Promise<void> {
+    formulario(falaForm, { texto, arquivos: arquivos.length });
     exigirConexao();
     const uid = this.auth.eu()!.uid;
     const t = texto.trim();
     const anexos = await this.arquivos.enviar(arquivos, d.tipo === 'canal' ? { para: [], canal: d.id } : { para: [d.id], canal: null });
     const lote = writeBatch(db);
     const conversa = doc(db, ...this.lugar(d));
-    if (d.tipo === 'canal') lote.set(conversa, { ultimaDe: uid, ultimaEm: serverTimestamp() });
+    if (d.tipo === 'canal') lote.set(conversa, entrada(canalEntrada, { ultimaDe: uid, ultimaEm: serverTimestamp() }));
     else {
       const ultima = t || (ehImagem(anexos[0]) ? 'Imagem' : anexos[0].nome);
-      lote.set(conversa, { pessoas: conversa.id.split('_'), ultima: ultima.slice(0, 120), ultimaDe: uid, ultimaEm: serverTimestamp(), lidoEm: { [uid]: serverTimestamp() } }, { merge: true });
+      lote.set(conversa, entrada(conversaEntrada, { pessoas: conversa.id.split('_'), ultima: ultima.slice(0, 120), ultimaDe: uid, ultimaEm: serverTimestamp(), lidoEm: { [uid]: serverTimestamp() } }), { merge: true });
     }
-    lote.set(doc(collection(conversa, 'falas')), { de: uid, texto: t, criadoEm: serverTimestamp(), ...(anexos.length ? { anexos } : {}) });
+    lote.set(doc(collection(conversa, 'falas')), entrada(falaEntrada, { de: uid, texto: t, criadoEm: serverTimestamp(), ...(anexos.length ? { anexos } : {}) }));
     try { await lote.commit(); } catch (e) { await this.arquivos.descartar(anexos); throw e; }
   }
 
