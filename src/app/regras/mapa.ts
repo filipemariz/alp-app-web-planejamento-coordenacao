@@ -172,3 +172,9 @@ export function related(nodes: BrainNode[], id: string): Set<string> {
 }
 
 export const clampZoom = (z: number) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z));
+
+/** Lugar do i-ésimo de n clubes, em volta do seu distrito e para fora do globo. */
+export function clubPoint(d: Vec, i: number, n: number): Vec {
+  const m = Math.max(Math.hypot(d.x, d.y, d.z), 1), k = 1 + 30 / m, o = spherePoint(i, n + 1, 32);
+  return { x: d.x * k + o.x, y: d.y * k + o.y, z: d.z * k + o.z };
+}

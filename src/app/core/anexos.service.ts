@@ -2,6 +2,8 @@ import { Injectable } from '@angular/core';
 import { Bytes, collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, where } from 'firebase/firestore';
 import { db, exigirConexao } from './firebase';
 import { Aviso } from './erros';
+import { entrada, lerDoc, lerLista } from './esquemas/base';
+import { anexo, anexoEntrada, parte, parteEntrada } from './esquemas/dados';
 import { Anexo } from './models';
 
 /**
@@ -40,8 +42,7 @@ export class AnexosService {
   async listar(uid: string, ref?: string): Promise<Anexo[]> {
     const filtros = [where('uid', '==', uid), ...(ref ? [where('ref', '==', ref)] : [])];
     const r = await getDocs(query(collection(db, 'anexos'), ...filtros));
-    return r.docs
-      .map((d) => ({ ...(d.data() as Anexo), id: d.id }))
+    return lerLista(r, anexo)
       .sort((a, b) => b.criadoEm.localeCompare(a.criadoEm));
   }
 
@@ -62,11 +63,11 @@ export class AnexosService {
     try {
       for (; gravadas < partes; gravadas++) {
         const inicio = gravadas * TAMANHO_PARTE;
-        await setDoc(this.parte(id, gravadas), { uid, dados: Bytes.fromUint8Array(dados.slice(inicio, inicio + TAMANHO_PARTE)) });
+        await setDoc(this.parte(id, gravadas), entrada(parteEntrada, { uid, dados: Bytes.fromUint8Array(dados.slice(inicio, inicio + TAMANHO_PARTE)) }));
       }
       // A ficha vem por último: envio interrompido nunca aparece na lista.
       const ficha: Omit<Anexo, 'id'> = { uid, ref, origem: origem.slice(0, 200), nome, tipo, tamanho: blob.size, partes, criadoEm: new Date().toISOString() };
-      await setDoc(doc(db, 'anexos', id), ficha);
+      await setDoc(doc(db, 'anexos', id), entrada(anexoEntrada, ficha));
     } catch (e) {
       await this.apagarPartes(id, gravadas).catch(() => undefined);
       throw e;
@@ -75,8 +76,9 @@ export class AnexosService {
 
   async baixar(a: Anexo): Promise<Blob> {
     const docs = await Promise.all(Array.from({ length: a.partes }, (_, n) => getDoc(this.parte(a.id, n))));
-    if (docs.some((d) => !d.exists())) throw new ErroAnexo('Este arquivo está incompleto. Envie-o de novo.');
-    return new Blob(docs.map((d) => (d.data()!['dados'] as Bytes).toUint8Array()), { type: a.tipo });
+    const partes = docs.map((d) => lerDoc(d, parte));
+    if (partes.some((p) => !p)) throw new ErroAnexo('Este arquivo está incompleto. Envie-o de novo.');
+    return new Blob(partes.map((p) => p!.dados.toUint8Array()), { type: a.tipo });
   }
 
   async excluir(a: Anexo): Promise<void> {

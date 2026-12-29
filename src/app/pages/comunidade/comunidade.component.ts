@@ -26,8 +26,8 @@ import { NovaVisitaComponent } from './nova-visita.component';
     .falha { position: absolute; z-index: 6; left: 12px; right: 12px; top: 12px; }
     /* Botões da página: discretos, no canto. */
     .controles { position: absolute; z-index: 3; right: 10px; bottom: 14px; display: flex; flex-direction: column; gap: 8px; }
-    .redondo { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgba(14, 26, 56, .6); color: #fff; cursor: pointer; }
-    .redondo:hover { background: rgba(14, 26, 56, .9); } .redondo:disabled { opacity: .4; }
+    .redondo { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgba(18, 58, 104, .6); color: #fff; cursor: pointer; }
+    .redondo:hover { background: rgba(18, 58, 104, .9); } .redondo:disabled { opacity: .4; }
     .redondo app-ico { margin: 0; width: 22px; height: 22px; }
     .redondo svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .sobe, .desce { display: none; } .sobe { transform: scaleY(-1); }

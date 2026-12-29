@@ -35,7 +35,7 @@ const TRAVA: Record<string, string> = {
     .filtros label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
     .filtros i { width: 12px; height: 12px; border-radius: 4px; }
     .filtros select { width: auto; min-height: 38px; padding: 6px 10px; }
-    .mes-g { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border: 1px solid var(--linha); border-radius: 14px; overflow: hidden; background: #fff; }
+    .mes-g { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border: 1px solid var(--linha); border-radius: var(--raio-card); overflow: hidden; background: #fff; }
     .sem { text-align: center; font-size: .72rem; font-weight: 700; text-transform: uppercase; color: var(--suave); padding: 8px 0; border-bottom: 1px solid var(--linha); }
     .cel { min-height: 110px; border-right: 1px solid var(--linha); border-bottom: 1px solid var(--linha); padding: 4px; cursor: pointer; }
     .cel.fora { background: #F7F8FA; color: #62717D; }
@@ -50,7 +50,7 @@ const TRAVA: Record<string, string> = {
     .cores button { width: 30px; height: 30px; border-radius: 50%; border: 2px solid transparent; box-shadow: inset 0 0 0 2px #fff; cursor: pointer; color: #fff; font-weight: 800; }
     .cores button.on { border-color: #16202A; }
     .item-m { display: flex; gap: 10px; align-items: center; width: 100%; border: 0; border-bottom: 1px solid var(--linha); background: none; font: inherit; text-align: left; padding: 12px 4px; cursor: pointer; }
-    .caixa { border: 1px solid var(--linha); border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; }
+    .caixa { border: 1px solid var(--linha); border-radius: var(--raio-card); padding: 10px 14px; margin-bottom: 12px; }
   `],
   template: `
   <div class="container pagina">

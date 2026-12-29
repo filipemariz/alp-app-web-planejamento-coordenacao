@@ -2,6 +2,8 @@ import { Injectable, inject, signal } from '@angular/core';
 import { Bytes, deleteDoc, doc, getDoc, setDoc } from 'firebase/firestore';
 import { AuthService } from './auth.service';
 import { Aviso } from './erros';
+import { entrada, lerDoc } from './esquemas/base';
+import { fotoPerfilEntrada, parte } from './esquemas/dados';
 import { db, exigirConexao } from './firebase';
 
 /** Lado da foto guardada, em pixels. Pequena de propósito: aparece em todo o site e conta na cota gratuita. */
@@ -26,7 +28,7 @@ export class FotoPerfilService {
     try {
       const d = await getDoc(doc(db, 'fotosPerfil', uid));
       // Se a pessoa trocou a foto durante a leitura, vale a nova.
-      if (d.exists() && v === this.visita && !this.url(uid)) this.por(uid, new Blob([(d.data()['dados'] as Bytes).toUint8Array()], { type: 'image/jpeg' }));
+      if (d.exists() && v === this.visita && !this.url(uid)) this.por(uid, new Blob([lerDoc(d, parte)!.dados.toUint8Array()], { type: 'image/jpeg' }));
     } catch (e) {
       // Sem a foto, fica a inicial do nome.
       console.error('Foto de perfil não carregada.', e);
@@ -38,7 +40,7 @@ export class FotoPerfilService {
     exigirConexao();
     const uid = this.auth.eu()!.uid;
     const blob = await recortar(f);
-    await setDoc(doc(db, 'fotosPerfil', uid), { dados: Bytes.fromUint8Array(new Uint8Array(await blob.arrayBuffer())), em: new Date().toISOString() });
+    await setDoc(doc(db, 'fotosPerfil', uid), entrada(fotoPerfilEntrada, { dados: Bytes.fromUint8Array(new Uint8Array(await blob.arrayBuffer())), em: new Date().toISOString() }));
     this.pedidas.add(uid);
     this.por(uid, blob);
   }

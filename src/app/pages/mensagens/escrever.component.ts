@@ -37,7 +37,7 @@ import { IcoComponent } from '../../ui/ico.component';
     .sugestoes button:hover, .sugestoes button:focus-visible { background: var(--azul-claro); }
     .pe { display: flex; align-items: center; gap: 10px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
     .clipe { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--suave); cursor: pointer; } .clipe:hover { background: var(--fundo); } .clipe app-ico { margin: 0; width: 20px; height: 20px; }
-    .repassados { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 6px 0 0; } .repassados li { display: inline-flex; align-items: center; max-width: 100%; padding-left: 10px; border-radius: 8px; background: var(--azul-claro); font-size: var(--t-14); } .repassados span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .repassados button { width: 36px; height: 36px; border: 0; background: none; cursor: pointer; }
+    .repassados { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 6px 0 0; } .repassados li { display: inline-flex; align-items: center; max-width: 100%; padding-left: 10px; border-radius: var(--raio-card); background: var(--azul-claro); font-size: var(--t-14); } .repassados span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .repassados button { width: 36px; height: 36px; border: 0; background: none; cursor: pointer; }
     .pe .btn { border-radius: var(--raio-pilula); }
     @media (min-width: 900px) {
       .janela { inset: auto 24px 0 auto; width: 520px; height: min(560px, calc(100vh - 40px)); border-radius: 12px 12px 0 0; overflow: hidden; box-shadow: var(--sombra-2); }

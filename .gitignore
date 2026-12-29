@@ -2,3 +2,9 @@ node_modules/
 dist/
 .angular/
 .firebase/
+# Chaves do Firebase: nunca enviar ao GitHub
+*chave*.json
+*serviceAccount*.json
+*firebase-adminsdk*.json
+# Listas de pessoas: ficam só neste computador
+*.local.txt

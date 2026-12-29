@@ -36,7 +36,7 @@ import { IcoComponent } from '../../ui/ico.component';
     .capa b { font: 800 4rem/1 var(--fonte-titulo); }
     .capa span { color: var(--ambar-base); font-weight: 700; }
     .capa strong { margin-top: 10px; font: 700 1.25rem/1.25 var(--fonte-titulo); overflow-wrap: anywhere; }
-    .conta { position: absolute; top: 12px; right: 12px; padding: 2px 10px; border-radius: 999px; background: rgba(14, 26, 56, .75); color: #fff; font-size: var(--t-12); }
+    .conta { position: absolute; top: 12px; right: 12px; padding: 2px 10px; border-radius: 999px; background: rgba(18, 58, 104, .75); color: #fff; font-size: var(--t-12); }
     .album { position: relative; }
     .seta { position: absolute; top: 50%; right: 12px; width: 44px; height: 44px; margin-top: -22px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .85); color: var(--azul); box-shadow: var(--sombra-1); cursor: pointer; transition: opacity .2s, background .2s; }
     .seta.volta { right: auto; left: 12px; transform: scaleX(-1); }
@@ -50,7 +50,7 @@ import { IcoComponent } from '../../ui/ico.component';
       <span class="avatar" aria-hidden="true"><app-foto [uid]="p().uid" [nome]="p().nome" /></span>
       <div class="autor"><b>{{ p().nome }}</b><br><span class="pequeno suave">{{ p().lugar || regiao(p().regiao) }}</span></div>
       @if (p().visita; as v) { <span class="tag" style="--c:#1F7A93">{{ v.momento === 'agenda' ? 'Visita agendada' : 'Visita realizada' }}</span> }
-      @else { <span class="tag" [style.--c]="r()?.bonus ? '#8A6510' : '#1E3A78'">{{ r()?.bonus ? 'Bônus' : 'Requisito' }} {{ r()?.code }} · {{ r()?.name }}</span> }
+      @else { <span class="tag" [style.--c]="r()?.bonus ? '#8A6510' : '#1F5FA6'">{{ r()?.bonus ? 'Bônus' : 'Requisito' }} {{ r()?.code }} · {{ r()?.name }}</span> }
     </header>
     @if (fotos().length) { <div class="album" (dblclick)="curti() || curtir()"><div class="fotos" #trilho (scroll)="atual.set(posicao(trilho))">@for (u of fotos(); track u; let i = $index) { <img [src]="u" [alt]="'Foto ' + (i + 1) + ' de ' + fotos().length"> }</div>
       @if (fotos().length > 1) {
@@ -75,7 +75,7 @@ import { IcoComponent } from '../../ui/ico.component';
       @if (numeros()) { <p class="pequeno suave" style="margin:0 0 6px">{{ numeros() }}</p> }
       @if (p().validadoEm) { <p class="pequeno suave" style="margin:0 0 6px">{{ p().status === 'validada' ? 'Visto' : 'Devolvida' }} por {{ p().validadoPor }} em {{ hora(p().validadoEm!) }}@if (p().nota) {: {{ p().nota }}}</p> }
       @if (erro()) { <div class="erro" role="alert">{{ erro() }}</div> }
-      @if (geral && p().status === 'pendente') {
+      @if (daVisto() && p().status === 'pendente') {
         <div class="acoes-linha" style="margin-top:8px"><input style="flex:1;min-width:180px" maxlength="1000" placeholder="Observação (opcional)" [(ngModel)]="nota">
           <button class="btn peq verde" [disabled]="ocupado()" (click)="avaliar('validada')">Dar visto</button><button class="btn peq sec" [disabled]="ocupado()" (click)="avaliar('ajustes')">Pedir ajuste</button></div>
       }
@@ -108,6 +108,8 @@ export class PostagemComponent implements OnInit, OnDestroy {
   readonly apagada = output<void>();
   readonly uid = this.auth.eu()!.uid;
   readonly geral = this.auth.isGeral();
+  /** Quem recebeu a permissão não avalia a própria postagem. */
+  daVisto() { return this.geral || (this.auth.pode('visto') && this.p().uid !== this.uid); }
   readonly hora = dataHora;
   readonly dataBr = brDay;
   readonly regiao = nomeRegiao;

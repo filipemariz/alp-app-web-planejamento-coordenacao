@@ -2,8 +2,10 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AuthService } from '../../core/auth.service';
 import { ContatosService } from '../../core/contatos.service';
 import { textoErro } from '../../core/erros';
+import { ROTULO_CARGO } from '../../core/escopo';
 import { Clube, Contato } from '../../core/models';
 import { UsuariosService } from '../../core/usuarios.service';
 import { REGIOES, VAGAS } from '../../data/regioes';
@@ -15,12 +17,14 @@ import { IcoComponent } from '../../ui/ico.component';
   standalone: true,
   imports: [FormsModule, MapaComponent, IcoComponent],
   template: `
+  <div class="container pagina" style="padding-bottom:0">
+    <div class="cab-pg" style="margin-bottom:0"><img src="ilustra/capivara.svg" alt="" width="200" height="160"><div><div class="kicker">{{ rotulo }}</div><h1>Estrutura do campo</h1></div></div>
+    @if (erro()) { <div class="erro" role="alert" style="margin:12px 0">{{ erro() }}</div> }
+    @if (ok()) { <div class="ok" role="status" style="margin:12px 0">{{ ok() }}</div> }
+  </div>
+  @if (comMapa) { <app-mapa [clubes]="clubes()" /> }
   <div class="container pagina">
-    <div class="cab-pg"><img src="ilustra/capivara.svg" alt="" width="200" height="160"><div><div class="kicker">Coordenação geral</div><h1>Estrutura do campo</h1></div></div>
-    @if (erro()) { <div class="erro" role="alert">{{ erro() }}</div> }
-    @if (ok()) { <div class="ok" role="status" style="margin-bottom:12px">{{ ok() }}</div> }
-    <app-mapa [clubes]="clubes()" />
-    <div class="card" id="novo-clube" style="margin:20px 0;scroll-margin-top:70px"><h3>+ Novo clube</h3>
+    <div class="card" id="novo-clube" style="margin:0 0 20px;scroll-margin-top:70px"><h3>+ Novo clube</h3>
       <div class="grid g3" style="align-items:end">
         <label class="campo" style="margin:0"><span>Nome do clube</span><input maxlength="80" [(ngModel)]="nome"></label>
         <label class="campo" style="margin:0"><span>Distrito</span><select [(ngModel)]="distrito"><option value="">Escolha…</option>@for (d of distritos; track d.id) { <option [value]="d.id">{{ d.rotulo }} · Região {{ d.regiao }}</option> }</select></label>
@@ -48,7 +52,13 @@ import { IcoComponent } from '../../ui/ico.component';
 export class EstruturaComponent implements OnInit {
   private contatos = inject(ContatosService);
   private servico = inject(UsuariosService);
-  readonly distritos = VAGAS.filter((v) => v.tipo === 'distrital');
+  private auth = inject(AuthService);
+  private eu = this.auth.eu()!;
+  /** O diretor não tem mapa do campo. */
+  readonly comMapa = this.eu.cargo !== 'diretor';
+  readonly rotulo = ROTULO_CARGO[this.eu.cargo];
+  /** Quem recebeu a permissão só mexe na própria região ou no próprio distrito (igual ao firestore.rules). */
+  readonly distritos = VAGAS.filter((v) => v.tipo === 'distrital' && (this.auth.isGeral() || (this.eu.cargo === 'regional' ? `regiao-${v.regiao}` === this.eu.regiao : v.id === this.eu.distritoId)));
   clubes = signal<Clube[]>([]);
   pessoas = signal<Contato[]>([]);
   erro = signal('');
@@ -70,7 +80,7 @@ export class EstruturaComponent implements OnInit {
   editando: Clube | null = null;
   regioes = computed(() => {
     const quem = (cargo: string, campo: 'regiao' | 'distritoId', id: string) => this.pessoas().find((p) => p.ativo && p.cargo === cargo && p[campo] === id)?.nome ?? '';
-    return REGIOES.map(({ numero }) => ({
+    return REGIOES.filter(({ numero }) => this.distritos.some((d) => d.regiao === numero)).map(({ numero }) => ({
       id: `regiao-${numero}`, nome: `Região ${numero}`, quem: quem('regional', 'regiao', `regiao-${numero}`),
       distritos: this.distritos.filter((d) => d.regiao === numero).map((d) => ({ id: d.id, nome: d.rotulo, quem: quem('distrital', 'distritoId', d.id), clubes: this.clubes().filter((c) => c.distritoId === d.id) })),
     }));

@@ -24,13 +24,13 @@ import { PostagemComponent } from '../excelente/postagem.component';
     .capa strong { margin-top: 14px; font: 700 1.5rem/1.25 var(--fonte-titulo); overflow-wrap: anywhere; }
     .capa app-ico { margin: 0; font-size: 4rem; color: var(--ambar-base); }
     .espera { height: 100%; border-radius: 0; opacity: .25; }
-    .seta { position: absolute; top: 50%; right: 12px; display: none; place-items: center; width: 44px; height: 44px; margin-top: -22px; padding: 0; border: 0; border-radius: 50%; background: rgba(14, 26, 56, .55); color: #fff; cursor: pointer; }
+    .seta { position: absolute; top: 50%; right: 12px; display: none; place-items: center; width: 44px; height: 44px; margin-top: -22px; padding: 0; border: 0; border-radius: 50%; background: rgba(18, 58, 104, .55); color: #fff; cursor: pointer; }
     .seta.volta { right: auto; left: 12px; transform: scaleX(-1); }
     .seta:disabled { visibility: hidden; }
     .seta svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     @media (hover: hover) { article:hover .seta, .seta:focus-visible { display: grid; } }
 
-    .texto { position: absolute; left: 0; right: 0; bottom: 0; padding: 90px 76px 18px 16px; background: linear-gradient(180deg, transparent, rgba(8, 15, 35, .72) 38%, rgba(8, 15, 35, .92)); font-size: var(--t-14); line-height: 1.4; pointer-events: none; }
+    .texto { position: absolute; left: 0; right: 0; bottom: 0; padding: 90px 76px 18px 16px; background: linear-gradient(180deg, transparent, rgba(12, 40, 73, .72) 38%, rgba(12, 40, 73, .92)); font-size: var(--t-14); line-height: 1.4; pointer-events: none; }
     .texto > * { pointer-events: auto; }
     .texto p { margin: 4px 0 0; }
     .nome { font: 700 1.05rem/1.3 var(--fonte-titulo); }
@@ -46,13 +46,13 @@ import { PostagemComponent } from '../excelente/postagem.component';
     .acao { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 48px; min-height: 48px; padding: 2px; border: 0; background: none; color: #fff; font: 700 var(--t-12)/1.2 var(--fonte-corpo); filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .7)); cursor: pointer; }
     .acao app-ico { margin: 0; width: 30px; height: 30px; font-size: 30px; }
     .acao.curti app-ico { color: #FF5A66; }
-    .acao:focus-visible, .seta:focus-visible { outline: 3px solid #fff; outline-offset: 1px; border-radius: 10px; }
+    .acao:focus-visible, .seta:focus-visible { outline: 3px solid #fff; outline-offset: 1px; border-radius: var(--raio-card); }
     .pulo { position: absolute; left: 50%; top: 45%; margin: -55px; color: #FF5A66; font-size: 110px; pointer-events: none; animation: pulo .8s ease-out both; }
     .pulo app-ico { margin: 0; width: 110px; height: 110px; }
     @keyframes pulo { 0% { transform: scale(.3); opacity: 0; } 30% { transform: scale(1.15); opacity: 1; } 60% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.1); opacity: 0; } }
     @media (prefers-reduced-motion: reduce) { .pulo { animation: none; display: none; } }
 
-    .veu { position: absolute; inset: 0; z-index: 4; background: rgba(8, 15, 35, .4); }
+    .veu { position: absolute; inset: 0; z-index: 4; background: rgba(12, 40, 73, .4); }
     .folha { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; flex-direction: column; max-height: 72%; min-height: 46%; border-radius: 16px 16px 0 0; background: #fff; color: var(--texto); font-size: var(--t-14); }
     .folha .alto { display: flex; align-items: center; justify-content: space-between; padding: 6px 6px 6px 16px; border-bottom: 1px solid var(--linha); }
     .folha h2 { margin: 0; font-size: 1rem; }
@@ -97,7 +97,7 @@ import { PostagemComponent } from '../excelente/postagem.component';
       <span class="avatar" aria-hidden="true"><app-foto [uid]="p().uid" [nome]="p().nome" /></span>
       <button type="button" class="acao" [class.curti]="curti()" [attr.aria-pressed]="curti()" [attr.aria-label]="'Curtir, ' + p().curtidas.length" [disabled]="ocupado()" (click)="curtir()"><app-ico nome="heart" folha="icones-comunidade" />{{ p().curtidas.length }}</button>
       <button type="button" class="acao" [attr.aria-label]="'Comentários, ' + p().comentarios" (click)="comentariosNaFolha()"><app-ico nome="message-circle" />{{ p().comentarios }}</button>
-      @if (geral && p().status === 'pendente') { <button type="button" class="acao" (click)="folha.set('detalhes')"><app-ico nome="circle-check" />Visto</button> }
+      @if (daVisto() && p().status === 'pendente') { <button type="button" class="acao" (click)="folha.set('detalhes')"><app-ico nome="circle-check" />Visto</button> }
       @else { <button type="button" class="acao" aria-label="Mais detalhes" (click)="folha.set('detalhes')"><app-ico nome="ellipsis" />Mais</button> }
     </div>
 
@@ -116,7 +116,7 @@ import { PostagemComponent } from '../excelente/postagem.component';
             @if (numeros()) { <p class="suave">{{ numeros() }}</p> }
             @if (p().validadoEm) { <p class="suave">{{ p().status === 'validada' ? 'Visto' : 'Devolvida' }} por {{ p().validadoPor }} em {{ hora(p().validadoEm!) }}@if (p().nota) {: {{ p().nota }}}</p> }
             <p class="suave">Publicada em {{ hora(p().criadoEm) }}</p>
-            @if (geral && p().status === 'pendente') {
+            @if (daVisto() && p().status === 'pendente') {
               <label class="campo"><span>Observação (opcional)</span><input maxlength="1000" [(ngModel)]="nota"></label>
               <div class="acoes-linha"><button type="button" class="btn peq verde" [disabled]="ocupado()" (click)="avaliar('validada')">Dar visto</button><button type="button" class="btn peq sec" [disabled]="ocupado()" (click)="avaliar('ajustes')">Pedir ajuste</button></div>
             }

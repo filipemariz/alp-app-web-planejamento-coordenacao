@@ -29,7 +29,7 @@ interface Linha {
     </div></div>
 
     <div class="grid g3" style="margin-bottom:18px">
-      <div class="numero" style="--c:#142652"><b>{{ linhas().length }}</b><span>coordenadores cadastrados</span></div>
+      <div class="numero" style="--c:#1B4F8A"><b>{{ linhas().length }}</b><span>coordenadores cadastrados</span></div>
       <div class="numero" style="--c:#2E7D4B"><b>{{ concluidos() }}</b><span>planejamentos concluídos</span></div>
       <div class="numero" style="--c:#1F7A93"><b>{{ totalEventos() }}</b><span>datas no calendário</span></div>
     </div>
@@ -81,6 +81,7 @@ export class GeralComponent implements OnInit {
     eventos.forEach((e: Evento) => (cont[e.uid] = (cont[e.uid] ?? 0) + 1));
     this.linhas.set(
       perfis
+        .filter((p) => p.status !== 'pendente')
         .map((perfil) => {
           const plano = planos[perfil.uid];
           const feitas = plano?.etapasConcluidas.length ?? 0;

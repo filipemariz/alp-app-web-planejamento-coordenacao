@@ -15,14 +15,13 @@ import { IcoComponent } from '../../ui/ico.component';
   styles: [`.reqs { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); margin-bottom: 24px; } .req { text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 8px; padding: 14px; } .cod { width: 38px; height: 38px; font-size: .95rem; }`],
   template: `
   <section class="hero"><div class="container">
-    <div class="kicker" style="color:var(--amarelo)">Expedição 2027</div>
-    <h1>Coordenador <span>Excelente</span></h1>
-    <p style="max-width:420px;margin-bottom:14px">Cada requisito é cumprido com postagens. Os pontos entram quando a coordenação geral dá o visto.</p>
-    <a class="btn amarelo" routerLink="/excelente/postagens"><app-ico nome="camera" />Ver postagens</a>
+    <h1>Coordenador Excelente</h1>
+    <p>Expedição 2027</p>
   </div></section>
   <div class="container pagina">
+    <div class="acoes-linha" style="justify-content:space-between;margin-bottom:16px"><p style="margin:0;flex:1 1 300px">Cada requisito é cumprido com postagens. Os pontos entram quando a coordenação geral dá o visto.</p><a class="btn" routerLink="/excelente/postagens"><app-ico nome="camera" />Ver postagens</a></div>
     @if (erro()) { <div class="erro" role="alert">{{ erro() }}</div> }
-    @if (cargo === 'distrital') { <div class="faixa" style="--c:#1E3A78"><span class="ico"><app-ico nome="compass" /></span><span>O Cartão Distrital Excelente chega em breve. Enquanto isso, acompanhe, curta e comente as postagens dos regionais.</span></div> }
+    @if (cargo === 'distrital') { <div class="faixa" style="--c:#1F5FA6"><span class="ico"><app-ico nome="compass" /></span><span>O Cartão Distrital Excelente chega em breve. Enquanto isso, acompanhe, curta e comente as postagens dos regionais.</span></div> }
     @if (cartao(); as c) {
       <div class="grid g4" style="margin-bottom:24px">
         <div class="card topo" style="--c:var(--azul)"><span class="kicker">Requisitos</span><h2 style="margin:4px 0">{{ c.main | number }} <small class="pequeno suave">/ {{ total | number }} pts</small></h2><span class="pequeno suave">{{ c.done }} de {{ qtd }} cumpridos</span></div>
@@ -67,7 +66,7 @@ export class ExcelenteComponent implements OnInit {
   readonly qtd = MAIN_COUNT;
   readonly niveis = LEVELS;
   readonly grupos = [
-    { titulo: 'Missões principais · 1 a 10', cor: '#1E3A78', lista: REQUIREMENTS.filter((r) => !r.bonus) },
+    { titulo: 'Missões principais · 1 a 10', cor: '#1F5FA6', lista: REQUIREMENTS.filter((r) => !r.bonus) },
     { titulo: `Missões bônus · até ${BONUS_CAP} pts no placar`, cor: '#8A6510', lista: REQUIREMENTS.filter((r) => r.bonus) },
   ];
   cartao = signal<Cartao | null>(null);

@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { QueryConstraint, addDoc, collection, doc, getDoc, getDocs, query, updateDoc, where, writeBatch } from 'firebase/firestore';
+import { QueryConstraint, QuerySnapshot, addDoc, collection, doc, getDoc, getDocs, query, updateDoc, where, writeBatch } from 'firebase/firestore';
 import { brDay, daysBetween, monthsOf } from '../regras/datas';
 import { conflitos } from '../regras/conflitos';
 import { AnexosService } from './anexos.service';
@@ -9,6 +9,9 @@ import { Aviso } from './erros';
 import { Eu, ROTULO_CARGO, escopoDe, podeAprovar, superiores } from './escopo';
 import { db, exigirConexao } from './firebase';
 import { MensagensService } from './mensagens.service';
+import { entrada, formulario, lerDoc, lerLista } from './esquemas/base';
+import { evento, eventoEntrada, prepararEvento } from './esquemas/dados';
+import { eventoForm, notaForm } from './esquemas/formularios';
 import { Categoria, Evento } from './models';
 
 /** O que a pessoa preenche no formulário */
@@ -58,7 +61,7 @@ export class EventosService {
     consultas.push(getDocs(query(collection(db, 'eventos'), where('uid', '==', eu.uid))));
     consultas.push(getDocs(query(collection(db, 'eventos'), where('convidados', 'array-contains', eu.uid))));
     const mapa = new Map<string, Evento>();
-    for (const r of await Promise.all(consultas)) r.docs.forEach((d) => mapa.set(d.id, completar({ ...(d.data() as Evento), id: d.id })));
+    for (const r of await Promise.all(consultas)) ler(r).forEach((e) => mapa.set(e.id!, e));
     return [...mapa.values()]
       .filter((e) => e.status !== 'cancelado' && monthsOf(e.dias!).some((m) => meses.includes(m)))
       .sort((a, b) => a.data.localeCompare(b.data) || (a.horaInicio ?? '').localeCompare(b.horaInicio ?? ''));
@@ -71,8 +74,7 @@ export class EventosService {
     const filtros = eu.cargo === 'geral' ? [] : eu.cargo === 'regional' ? [where('regiao', '==', eu.regiao)] : [where('distritoId', '==', eu.distritoId)];
     const r = await getDocs(query(collection(db, 'eventos'), ...filtros, where('status', '==', 'pendente')));
     const pessoas = await this.contatos.listar();
-    return r.docs
-      .map((d) => completar({ ...(d.data() as Evento), id: d.id }))
+    return ler(r)
       .filter((e) => {
         if (!podeAprovar(eu, e.uid, e)) return false;
         // Só o superior direto recebe o pedido; os de cima podem aprovar pelo calendário.
@@ -83,14 +85,8 @@ export class EventosService {
   }
 
   async conferir(d: DadosEvento, quem: Eu = this.auth.eu()!): Promise<{ dias: string[]; avisos: Evento[] }> {
-    if (!d.titulo.trim()) throw new Aviso('Escreva o nome da atividade.');
-    if (!/^20\d{2}-\d{2}-\d{2}$/.test(d.data)) throw new Aviso('Escolha a data.');
-    if (d.dataFim < d.data) throw new Aviso('O fim precisa ser depois do início.');
+    formulario(eventoForm, d);
     const dias = daysBetween(d.data, d.dataFim);
-    if (dias.length > 31) throw new Aviso('Uma atividade pode durar no máximo 31 dias.');
-    if (!d.diaInteiro && (!d.horaInicio || !d.horaFim || (d.data === d.dataFim && d.horaFim <= d.horaInicio))) {
-      throw new Aviso('Confira os horários: o término precisa ser depois do início.');
-    }
     const c = conflitos(quem, dias, await this.superioresEm(quem, monthsOf(dias)), d.id);
     if (c.bloqueios.length) {
       throw new Aviso(`Data bloqueada por evento de nível superior: ${c.bloqueios.map((b) => `“${b.titulo}” (${quando(b)})`).join('; ')}. Escolha outra data.`);
@@ -103,7 +99,7 @@ export class EventosService {
     const eu = this.auth.eu()!;
     const { dias, avisos } = await this.conferir(d);
     exigirConexao();
-    const doc_ = { ...this.campos(d, dias, eu, this.auth.perfil()!.distrito), status: eu.cargo === 'geral' ? 'aprovado' : 'pendente', respostas: antes?.respostas ?? {}, criadoEm: antes?.criadoEm ?? new Date().toISOString() };
+    const doc_ = entrada(eventoEntrada, { ...this.campos(d, dias, eu, this.auth.perfil()!.distrito), status: eu.cargo === 'geral' ? 'aprovado' : 'pendente', respostas: antes?.respostas ?? {}, criadoEm: antes?.criadoEm ?? new Date().toISOString() });
     let id = d.id;
     if (id) await updateDoc(doc(db, 'eventos', id), doc_);
     else id = (await addDoc(collection(db, 'eventos'), doc_)).id;
@@ -128,15 +124,16 @@ export class EventosService {
       await lote.commit();
       return;
     }
-    await updateDoc(doc(db, 'eventos', e.id!), { status: 'cancelado' });
+    await updateDoc(doc(db, 'eventos', e.id!), entrada(eventoEntrada.pick(['status']), { status: 'cancelado' }));
     await this.msgs.avisar([e.uid, ...(e.convidados ?? []), e.revisadoPor], `Cancelado: ${e.titulo}`, `${e.titulo} — ${quando(e)} foi cancelado por ${eu.nome}.`, 'aviso');
   }
 
   async mudarCor(id: string, cor: string | null): Promise<void> {
-    await updateDoc(doc(db, 'eventos', id), { cor });
+    await updateDoc(doc(db, 'eventos', id), entrada(eventoEntrada.pick(['cor']), { cor }));
   }
 
   async decidir(e: Evento, status: 'aprovado' | 'recusado' | 'ajustes', nota = ''): Promise<void> {
+    formulario(notaForm, nota);
     exigirConexao();
     const eu = this.auth.eu()!;
     if (status === 'aprovado') {
@@ -147,14 +144,14 @@ export class EventosService {
         if (c.bloqueios.length) throw new Aviso(`Não dá para aprovar: a data está bloqueada por “${c.bloqueios[0].titulo}”.`);
       }
     }
-    await updateDoc(doc(db, 'eventos', e.id!), { status, notaRevisao: nota.trim() || null, revisadoPor: eu.uid });
+    await updateDoc(doc(db, 'eventos', e.id!), entrada(eventoEntrada.pick(['status', 'notaRevisao', 'revisadoPor']), { status, notaRevisao: nota.trim() || null, revisadoPor: eu.uid }));
     const verbo = { aprovado: 'aprovou', recusado: 'recusou', ajustes: 'pediu ajustes em' }[status];
     await this.msgs.avisar([e.uid], `${status === 'ajustes' ? 'Ajustes pedidos' : status === 'aprovado' ? 'Aprovado' : 'Recusado'}: ${e.titulo}`, `${eu.nome} ${verbo} ${e.titulo} — ${quando(e)}.${nota.trim() ? ` Comentário: ${nota.trim()}` : ''}`, 'decisao');
   }
 
   async responder(e: Evento, r: 'sim' | 'nao'): Promise<void> {
     const eu = this.auth.eu()!;
-    await updateDoc(doc(db, 'eventos', e.id!), { respostas: { ...e.respostas, [eu.uid]: r } });
+    await updateDoc(doc(db, 'eventos', e.id!), entrada(eventoEntrada.pick(['respostas']), { respostas: { ...e.respostas, [eu.uid]: r } }));
     await this.msgs.avisar([e.uid], `${r === 'sim' ? 'Presença confirmada' : 'Não poderá ir'}: ${e.titulo}`, `${eu.nome} ${r === 'sim' ? 'confirmou presença' : 'avisou que não poderá ir'} em ${e.titulo}.`, 'mensagem');
   }
 
@@ -170,12 +167,12 @@ export class EventosService {
     }
     const chave = (e: { titulo: string; data: string; dataFim?: string }) => `${e.titulo.trim().toLowerCase()}|${e.data}|${e.dataFim ?? e.data}`;
     const r = await getDocs(query(collection(db, 'eventos'), where('uid', '==', dono.uid)));
-    const vistos = new Set(r.docs.map((x) => x.data() as Evento).filter((e) => e.status !== 'cancelado').map(chave));
+    const vistos = new Set(ler(r).filter((e) => e.status !== 'cancelado').map(chave));
     const novos = prontos.filter(({ d }) => !vistos.has(chave(d)) && !!vistos.add(chave(d)));
     for (let i = 0; i < novos.length; i += 100) {
       const lote = writeBatch(db);
       novos.slice(i, i + 100).forEach(({ d, dias }) =>
-        lote.set(doc(collection(db, 'eventos')), { ...this.campos(d, dias, dono, distrito), status: 'aprovado', respostas: {}, criadoEm: new Date().toISOString() }));
+        lote.set(doc(collection(db, 'eventos')), entrada(eventoEntrada, { ...this.campos(d, dias, dono, distrito), status: 'aprovado', respostas: {}, criadoEm: new Date().toISOString() })));
       await lote.commit();
     }
     return { gravados: novos.length, repetidos: lista.length - novos.length };
@@ -183,7 +180,8 @@ export class EventosService {
 
   async abrir(id: string): Promise<Evento | null> {
     const d = await getDoc(doc(db, 'eventos', id));
-    return d.exists() ? completar({ ...(d.data() as Evento), id }) : null;
+    const e = lerDoc(d, evento, { preparar: prepararEvento });
+    return e && completar({ ...e, id });
   }
 
   private campos(d: DadosEvento, dias: string[], dono: Eu, distrito: string): Omit<Evento, 'id'> {
@@ -206,10 +204,12 @@ export class EventosService {
     if (eu.cargo === 'diretor' && eu.distritoId) f.push([where('nivel', '==', 'distrito'), where('distritoId', '==', eu.distritoId)]);
     const rs = await Promise.all(f.map((x) => getDocs(query(collection(db, 'eventos'), ...x, where('meses', 'array-contains-any', meses)))));
     const m = new Map<string, Evento>();
-    rs.forEach((r) => r.docs.forEach((d) => m.set(d.id, completar({ ...(d.data() as Evento), id: d.id }))));
+    rs.forEach((r) => ler(r).forEach((e) => m.set(e.id!, e)));
     return [...m.values()];
   }
 }
+
+const ler = (r: QuerySnapshot) => lerLista(r, evento, { preparar: prepararEvento }).map(completar);
 
 /** Uma consulta por regra de visibilidade (as mesmas do firestore.rules). */
 export function consultasDe(eu: Eu): QueryConstraint[][] {

@@ -1,9 +1,11 @@
 import { Injectable } from '@angular/core';
 import { collection, getCountFromServer, getDocs, query, where } from 'firebase/firestore';
 import { environment } from '../../environments/environment';
-import { Values, summarize } from '../regras/excelente';
+import { summarize } from '../regras/excelente';
 import type { Postagem } from './excelente.service';
 import { db } from './firebase';
+import { lerLista } from './esquemas/base';
+import { postagem, progresso } from './esquemas/dados';
 import { Contato } from './models';
 
 /** Números de quem coordena uma região */
@@ -33,7 +35,7 @@ export class CampoService {
         getDocs(collection(db, 'progresso')),
         ...regionais.map((c) => getCountFromServer(query(collection(db, 'postagens'), where('uid', '==', c.uid), ...relatos()))),
       ]);
-      const cartoes = new Map(prog.docs.map((d) => [d.id, (d.data()['registros'] ?? {}) as Record<string, Values>]));
+      const cartoes = new Map(lerLista(prog, progresso, { preparar: (d) => ({ registros: {}, vistos: {}, ...d }) }).map((p) => [p.id, p.registros]));
       return Object.fromEntries(regionais.map((c, i) => {
         const reg = cartoes.get(c.uid) ?? {};
         const s = summarize(reg);
@@ -47,7 +49,7 @@ export class CampoService {
   /** Visitas já feitas na região no ano, por qualquer coordenador dela */
   visitas(regiao: string): Promise<Relato[]> {
     return this.guardar(`visitas|${regiao}`, async () =>
-      (await getDocs(query(collection(db, 'postagens'), where('regiao', '==', regiao), ...relatos()))).docs.map((d) => d.data() as Relato));
+      lerLista(await getDocs(query(collection(db, 'postagens'), where('regiao', '==', regiao), ...relatos())), postagem));
   }
 
   esquecer(): void { this.cache.clear(); }

@@ -16,7 +16,7 @@ import { IcoComponent } from '../../ui/ico.component';
   styles: [`
     .previas { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .previa { position: relative; width: 84px; height: 84px; }
-    .previa img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
+    .previa img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--raio-card); }
     .previa button { position: absolute; top: -6px; right: -6px; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 2px solid #fff; border-radius: 50%; background: var(--azul-escuro); color: #fff; cursor: pointer; }
     .previa app-ico { margin: 0; }
     .par { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }`],
